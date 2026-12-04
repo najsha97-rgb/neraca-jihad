@@ -613,9 +613,17 @@
     });
   }
 
+  function ensureList(val) {
+    if (Array.isArray(val)) return val;
+    if (typeof val === 'string' && val.trim()) return [val.trim()];
+    return [];
+  }
+
   /* ================== UF & PBI TAB ================== */
   function renderUfPbi() {
     const uf = DATA.sumbanganUfPbi;
+    const indList = ensureList(uf.actionKeys?.individu);
+    const kolList = ensureList(uf.actionKeys?.kolektif);
     $('#ufPbiContainer').innerHTML = `
       <div class="card">
         <span class="risalah-pill">Kerangka Strategik Tamadun Islam</span>
@@ -689,13 +697,13 @@
           <div class="card" style="margin-bottom:0;">
             <h4 style="margin-top:0;color:var(--primary);">Tindakan Individu</h4>
             <ul style="margin:0;padding-left:1.2rem;font-size:0.92rem;">
-              ${(uf.actionKeys.individu || []).map(x => `<li>${formatMalayText(x)}</li>`).join('')}
+              ${indList.map(x => `<li>${formatMalayText(x)}</li>`).join('')}
             </ul>
           </div>
           <div class="card" style="margin-bottom:0;">
             <h4 style="margin-top:0;color:var(--primary);">Tindakan Kolektif</h4>
             <ul style="margin:0;padding-left:1.2rem;font-size:0.92rem;">
-              ${(uf.actionKeys.kolektif || []).map(x => `<li>${formatMalayText(x)}</li>`).join('')}
+              ${kolList.map(x => `<li>${formatMalayText(x)}</li>`).join('')}
             </ul>
           </div>
         </div>
@@ -1181,27 +1189,31 @@
   }
 
   function init() {
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
+    }
     installDialogLightDismissFallback();
     restoreControlStates();
     bindEvents();
-    initSummaryFilter();
-    renderSidebar();
-    renderReader();
-    renderSummary();
-    renderInfographics();
-    renderQuotes();
-    renderGlossary();
-    renderUfPbi();
-    renderQuiz();
-    renderFootnotes();
+    const steps = [
+      initSummaryFilter,
+      renderSidebar,
+      renderReader,
+      renderSummary,
+      renderInfographics,
+      renderQuotes,
+      renderGlossary,
+      renderUfPbi,
+      renderQuiz,
+      renderFootnotes,
+    ];
+    steps.forEach(fn => {
+      try { fn(); } catch (err) { console.error('Render error in', fn.name, err); }
+    });
 
     if ('speechSynthesis' in window) {
       populateArabicVoices();
       window.speechSynthesis.onvoiceschanged = populateArabicVoices;
-    }
-
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   }
 
