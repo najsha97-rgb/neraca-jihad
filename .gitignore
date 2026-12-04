@@ -1,0 +1,11 @@
+# Fasal 72: Kekalkan semua draf penuh (.docx / .pdf) di luar repositori Git awam!
+/*.docx
+/*.pdf
+/*.png
+!icons/*.png
+!images/*.png
+!docs/Ringkasan_*.docx
+!docs/SUMBANGAN_*.docx
+~$*.docx
+.DS_Store
+Thumbs.db
