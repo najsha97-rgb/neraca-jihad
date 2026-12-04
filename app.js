@@ -19,6 +19,7 @@
     risalahFilter: 'neraca_risalah_filter_v1',
     arVoice: 'neraca_ar_voice_v1',
     arRate: 'neraca_ar_rate_v1',
+    heroCompact: 'neraca_hero_compact_v2',
   };
 
   const state = {
@@ -31,6 +32,8 @@
     showTashkil: localStorage.getItem(STORAGE_KEYS.tashkil) !== 'false',
     theme: localStorage.getItem(STORAGE_KEYS.theme) || 'light',
     readerFontPx: parseInt(localStorage.getItem(STORAGE_KEYS.fontSize) || '17', 10),
+    heroCompact: localStorage.getItem(STORAGE_KEYS.heroCompact) === 'true',
+    focusMode: false,
     readSubs: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.readSubs) || '[]')),
     bookmarks: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.bookmarks) || '[]')),
     quizAnswers: {},
@@ -52,6 +55,9 @@
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+  const svgIcon = (id, cls = 'ic') =>
+    `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 
   function escHtml(str) {
     return String(str || '')
@@ -77,9 +83,7 @@
 
   function formatMalayText(text) {
     let html = escHtml(text);
-    // Bold / italic markdown *...*
     html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-    // Footnote markers [n]
     html = html.replace(/\[(\d+)\]/g, (_, n) =>
       `<button type="button" class="fn-sup-btn" data-fn="${n}" title="Lihat Nota Kaki [${n}]">[${n}]</button>`
     );
@@ -115,6 +119,30 @@
     }
   }
 
+  /* ================== NATIVE DIALOGS + CLOSED-BY FALLBACK ================== */
+  function openDialog(dlg) {
+    if (!dlg || dlg.open) return;
+    dlg.showModal();
+  }
+
+  function closeDialog(dlg) {
+    if (dlg && dlg.open) dlg.close();
+  }
+
+  function installDialogLightDismissFallback() {
+    if ('closedBy' in HTMLDialogElement.prototype) return;
+    const outside = (e, dialog) => {
+      const r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    for (const dialog of $$('dialog[closedby="any"]')) {
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dialog); });
+      dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+    }
+  }
+
+  /* ================== THEME, MASTHEAD, FOCUS & PROGRESS ================== */
   function applyTheme(theme) {
     state.theme = theme;
     document.body.setAttribute('data-theme', theme);
@@ -126,7 +154,30 @@
     state.readerFontPx = Math.max(14, Math.min(24, px));
     localStorage.setItem(STORAGE_KEYS.fontSize, String(state.readerFontPx));
     document.documentElement.style.setProperty('--reader-font', `${state.readerFontPx}px`);
-    document.documentElement.style.setProperty('--ar-font', `${state.readerFontPx + 6}px`);
+    document.documentElement.style.setProperty('--ar-font', `${state.readerFontPx + 6.5}px`);
+  }
+
+  function applyHeroCompact(compact) {
+    state.heroCompact = Boolean(compact);
+    localStorage.setItem(STORAGE_KEYS.heroCompact, String(state.heroCompact));
+    $('#heroMasthead').classList.toggle('is-compact', state.heroCompact);
+    $('#toggleHeroCompactBtn').textContent = state.heroCompact ? 'Papar Pengenalan' : 'Tutup Pengenalan';
+  }
+
+  function toggleFocusMode(force) {
+    state.focusMode = typeof force === 'boolean' ? force : !state.focusMode;
+    document.body.classList.toggle('focus-mode', state.focusMode);
+    $('#focusModeBtn').classList.toggle('active', state.focusMode);
+    if (state.focusMode && state.activeTab !== 'reader') {
+      switchTab('reader');
+    }
+  }
+
+  function updateScrollReadLine() {
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+    $('#scrollReadLine').style.width = `${pct.toFixed(1)}%`;
   }
 
   function updateProgressUI() {
@@ -136,6 +187,10 @@
     $('#progressText').textContent = `${done} / ${total} Fasal (${pct}%)`;
     $('#progressFill').style.width = `${pct}%`;
     $('#bookmarkBadge').textContent = String(state.bookmarks.size);
+    const activeSub = DATA.chapters[state.chIdx]?.subtopics[state.stIdx];
+    if (activeSub && $('#heroActiveTitle')) {
+      $('#heroActiveTitle').textContent = `${activeSub.num}  ${activeSub.title}`;
+    }
   }
 
   function switchTab(tabId) {
@@ -147,6 +202,7 @@
     });
     $$('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabId}`));
     if (tabId !== 'reader') stopTTS();
+    updateScrollReadLine();
   }
 
   function jumpToSubtopic(chIdx, stIdx) {
@@ -201,7 +257,10 @@
               return `
                 <button type="button" class="sidebar-sub-btn ${isAct ? 'active' : ''}" data-ch="${ci}" data-st="${si}">
                   <span><span class="sub-num-tag">${escHtml(st.num)}</span> ${escHtml(st.title)}</span>
-                  <span class="sub-icons">${isBm ? '🔖' : ''}${isRead ? '✓' : ''}</span>
+                  <span class="sub-icons">
+                    ${isBm ? svgIcon('i-bookmark', 'ic ic-sm') : ''}
+                    ${isRead ? svgIcon('i-check', 'ic ic-sm') : ''}
+                  </span>
                 </button>
               `;
             }).join('')}
@@ -234,6 +293,7 @@
         isQuote ? 'is-quote' : '',
         isHead ? 'is-heading' : '',
       ].filter(Boolean).join(' ');
+      const blockDomId = `blk-${st.id}-${bi}`;
 
       const bmHtml = state.langMode !== 'arabic'
         ? `<div class="bm-col ${isHead ? 'is-h3' : ''} ${isQuote ? 'is-quote' : ''}">${formatMalayText(b.text)}</div>`
@@ -242,15 +302,18 @@
       const arHtml = state.langMode !== 'malay'
         ? `<div class="ar-col ${isHead ? 'is-h3' : ''} ${isQuote ? 'is-quote' : ''}" dir="rtl" lang="ar">
              <div>${formatArabicText(ab.ar)}</div>
-             <button type="button" class="ar-speak-btn" data-speak-text="${escHtml(ab.ar)}" title="Dengar sebutan Arab blok ini">🔊 Dengar</button>
+             <button type="button" class="ar-speak-btn" data-speak-text="${escHtml(ab.ar)}" data-speak-block="${blockDomId}" title="Dengar sebutan Arab blok ini">
+               ${svgIcon('i-volume', 'ic ic-sm')} Dengar
+             </button>
            </div>`
         : '';
 
-      return `<div class="${rowCls}">${bmHtml}${arHtml}</div>`;
+      return `<div class="${rowCls}" id="${blockDomId}">${bmHtml}${arHtml}</div>`;
     }).join('');
 
     const titleArHtml = state.showTashkil ? escHtml(st.titleAr) : escHtml(stripTashkil(st.titleAr));
     const fnCount = (st.footnoteNums || []).length;
+    const readMins = Math.max(1, Math.round(st.wordCount / 180));
 
     return `
       <section class="subtopic-card" data-sub-id="${escHtml(st.id)}">
@@ -259,9 +322,11 @@
           <h2 class="subtopic-title-bm">${escHtml(st.num)}  ${escHtml(st.title)}</h2>
           ${st.titleAr ? `<p class="subtopic-title-ar" dir="rtl" lang="ar">${titleArHtml}</p>` : ''}
           <div class="subtopic-meta">
-            <span>📝 ${st.wordCount.toLocaleString()} perkataan</span>
-            <span>📑 ${fnCount} nota kaki</span>
-            <button type="button" class="ctrl-btn ar-speak-btn" data-speak-sub="${escHtml(st.id)}">🔊 Baca Fasal Ini (Arab)</button>
+            <span>${st.wordCount.toLocaleString()} perkataan · ~${readMins} minit bacaan</span>
+            <span>${fnCount} nota kaki takhrij</span>
+            <button type="button" class="ar-speak-btn" data-speak-sub="${escHtml(st.id)}">
+              ${svgIcon('i-volume', 'ic ic-sm')} Baca Fasal Ini (Arab)
+            </button>
           </div>
         </div>
         <div class="subtopic-blocks">${blocksHtml}</div>
@@ -282,27 +347,31 @@
       container.innerHTML = renderSubtopicBlockHtml(ch, st);
     }
 
-    // Bind footnote buttons inside content
     container.querySelectorAll('.fn-sup-btn').forEach(btn => {
       btn.addEventListener('click', () => openFootnoteModal(parseInt(btn.dataset.fn, 10)));
     });
 
-    // Bind per-block & per-subtopic Arabic TTS
     container.querySelectorAll('[data-speak-text]').forEach(btn => {
-      btn.addEventListener('click', () => speakArabicTexts([btn.dataset.speakText]));
+      btn.addEventListener('click', () => {
+        speakArabicQueue([{ text: btn.dataset.speakText, blockId: btn.dataset.speakBlock }]);
+      });
     });
+
     container.querySelectorAll('[data-speak-sub]').forEach(btn => {
       btn.addEventListener('click', () => {
         const sid = btn.dataset.speakSub;
         const found = getFlatSubtopics('all').find(x => x.st.id === sid);
         if (found) {
-          const texts = [found.st.titleAr, ...found.st.arabicBlocks.map(a => a.ar)].filter(Boolean);
-          speakArabicTexts(texts);
+          const queue = [];
+          if (found.st.titleAr) queue.push({ text: found.st.titleAr, blockId: null });
+          found.st.arabicBlocks.forEach((a, bi) => {
+            if (a.ar) queue.push({ text: a.ar, blockId: `blk-${found.st.id}-${bi}` });
+          });
+          speakArabicQueue(queue);
         }
       });
     });
 
-    // Footer Prev / Next & Read / Bookmark state
     const flat = getFlatSubtopics(state.risalahFilter);
     const curPos = flat.findIndex(x => x.chIdx === state.chIdx && x.stIdx === state.stIdx);
     const prevBtn = $('#prevSubBtn');
@@ -314,15 +383,16 @@
 
     const isRead = state.readSubs.has(st.id);
     const readBtn = $('#markReadBtn');
-    readBtn.textContent = isRead ? '✓ Sudah Dibaca' : '✓ Tandakan Selesai';
+    readBtn.innerHTML = `${svgIcon('i-check')} ${isRead ? 'Sudah Dibaca' : 'Tandakan Selesai'}`;
     readBtn.classList.toggle('active', isRead);
 
     const isBm = state.bookmarks.has(st.id);
     const bmBtn = $('#bookmarkSubBtn');
-    bmBtn.textContent = isBm ? '🔖 Ditandakan' : '🔖 Tanda';
+    bmBtn.innerHTML = `${svgIcon('i-bookmark')} ${isBm ? 'Ditandakan' : 'Tanda'}`;
     bmBtn.classList.toggle('active', isBm);
 
     updateProgressUI();
+    updateScrollReadLine();
   }
 
   function closeMobileSidebar() {
@@ -334,8 +404,8 @@
   function initSummaryFilter() {
     const sel = $('#summaryFilterSelect');
     const opts = [
-      `<option value="all-subtopics" selected>📋 Semua 31 Ringkasan Subtopik Mandiri (Lalai)</option>`,
-      `<option value="exec">⚖️ Ringkasan Eksekutif &amp; 5 Teras Penolakan Keganasan</option>`,
+      `<option value="all-subtopics" selected>Semua 31 Ringkasan Subtopik Mandiri (Lalai)</option>`,
+      `<option value="exec">Ringkasan Eksekutif &amp; 5 Teras Penolakan Keganasan</option>`,
     ];
     DATA.chapters.forEach((ch, ci) => {
       opts.push(`<option value="ch-${ci}">${escHtml(ch.title)} (${ch.subtopics.length} fasal)</option>`);
@@ -369,7 +439,7 @@
     const cards = [];
     DATA.chapters.forEach((ch, ci) => {
       if (mode.startsWith('ch-') && mode !== `ch-${ci}`) return;
-      cards.push(`<h3 class="sub-section-title" style="margin-top:1.2rem;">${escHtml(ch.title)}</h3>`);
+      cards.push(`<h3 class="sub-section-title" style="margin-top:1.25rem;">${escHtml(ch.title)}</h3>`);
       ch.subtopics.forEach((st, si) => {
         cards.push(`
           <div class="card">
@@ -377,9 +447,9 @@
               <div>
                 <span class="risalah-pill">${escHtml(ch.risalahLabel)} · ${escHtml(st.num)}</span>
                 <h4 style="margin:0.2rem 0;color:var(--primary);font-size:1.08rem;">${escHtml(st.num)}  ${escHtml(st.title)}</h4>
-                <p style="font-family:'Amiri',serif;font-size:1.18rem;color:var(--gold);margin:0;" dir="rtl" lang="ar">${escHtml(st.titleAr)}</p>
+                <p style="font-family:'Amiri',serif;font-size:1.2rem;color:var(--gold);margin:0;" dir="rtl" lang="ar">${escHtml(st.titleAr)}</p>
               </div>
-              <button type="button" class="ctrl-btn" data-sum-ch="${ci}" data-sum-st="${si}">📖 Buka Fasal</button>
+              <button type="button" class="ctrl-btn" data-sum-ch="${ci}" data-sum-st="${si}">${svgIcon('i-book')} Buka Fasal</button>
             </div>
             <p style="margin:0.75rem 0 0.55rem;">${formatMalayText(st.summary)}</p>
             <ul style="margin:0;padding-left:1.2rem;color:var(--text-muted);font-size:0.92rem;">
@@ -412,8 +482,8 @@
           <h4>${escHtml(p.title)}</h4>
           <p>${escHtml(p.subtitle)}</p>
           <div class="poster-actions">
-            <button type="button" class="ctrl-btn primary" data-zoom-poster="${escHtml(p.id)}">🔍 Zum Penuh</button>
-            <button type="button" class="ctrl-btn" data-jump-ch="${p.chIdx}" data-jump-st="${p.stIdx}">📖 Fasal Rujukan</button>
+            <button type="button" class="ctrl-btn primary" data-zoom-poster="${escHtml(p.id)}">${svgIcon('i-maximize')} Zum Penuh</button>
+            <button type="button" class="ctrl-btn" data-jump-ch="${p.chIdx}" data-jump-st="${p.stIdx}">${svgIcon('i-book')} Fasal Rujukan</button>
           </div>
         </div>
       </div>
@@ -436,7 +506,7 @@
           `).join('')}
         </div>
         <div style="margin-top:0.85rem;">
-          <button type="button" class="ctrl-btn" data-jump-ch="${m.chIdx}" data-jump-st="${m.stIdx}">📖 Teroka Sumber dalam Pembaca</button>
+          <button type="button" class="ctrl-btn" data-jump-ch="${m.chIdx}" data-jump-st="${m.stIdx}">${svgIcon('i-book')} Teroka Sumber</button>
         </div>
       </div>
     `).join('');
@@ -462,10 +532,10 @@
     $('#lightboxImg').src = poster.src;
     $('#lightboxImg').alt = poster.title;
     $('#lightboxCaption').textContent = `${poster.subtitle} (${poster.sourceRef})`;
-    $('#lightboxModal').classList.remove('hidden');
+    openDialog($('#lightboxModal'));
   }
 
-  /* ================== QUOTES TAB ================== */
+  /* ================== QUOTES TAB (WITH QUICK COPY) ================== */
   function renderQuotes() {
     const q = normalizeSearchText($('#quoteSearchInput').value);
     const ris = $('#quoteRisalahFilter').value;
@@ -482,9 +552,12 @@
 
     $('#quotesGrid').innerHTML = filtered.map(item => `
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.35rem;">
           <span class="risalah-pill">Mutiara #${String(item.no).padStart(2, '0')} · ${escHtml(item.risalah)}</span>
-          <button type="button" class="ar-speak-btn" data-quote-ar="${escHtml(item.ar)}">🔊 Dengar Arab</button>
+          <div style="display:inline-flex;gap:0.35rem;">
+            <button type="button" class="ar-speak-btn" data-copy-quote="${item.no}" title="Salin petikan dwibahasa">${svgIcon('i-copy', 'ic ic-sm')} Salin</button>
+            <button type="button" class="ar-speak-btn" data-quote-ar="${escHtml(item.ar)}">${svgIcon('i-volume', 'ic ic-sm')} Dengar</button>
+          </div>
         </div>
         <h4 style="margin:0.2rem 0;color:var(--primary);">${escHtml(item.title)}</h4>
         <div style="font-size:0.8rem;color:var(--text-muted);">${escHtml(item.chapter)}</div>
@@ -494,7 +567,19 @@
     `).join('') || '<p>Tiada mutiara kata ditemui.</p>';
 
     $('#quotesGrid').querySelectorAll('[data-quote-ar]').forEach(btn => {
-      btn.addEventListener('click', () => speakArabicTexts([btn.dataset.quoteAr]));
+      btn.addEventListener('click', () => speakArabicQueue([{ text: btn.dataset.quoteAr, blockId: null }]));
+    });
+    $('#quotesGrid').querySelectorAll('[data-copy-quote]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const qItem = DATA.quotes.find(x => String(x.no) === btn.dataset.copyQuote);
+        if (!qItem) return;
+        const payload = `${qItem.title}\n\n${qItem.ar}\n\n«${qItem.ms}»\n— ${qItem.risalah} (${qItem.chapter}) | Neraca-Neraca Jihad (@Nagieb.SY)`;
+        try {
+          await navigator.clipboard.writeText(payload);
+          btn.innerHTML = `${svgIcon('i-check', 'ic ic-sm')} Disalin!`;
+          setTimeout(() => { btn.innerHTML = `${svgIcon('i-copy', 'ic ic-sm')} Salin`; }, 1800);
+        } catch (e) {}
+      });
     });
   }
 
@@ -515,7 +600,7 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
           <span class="risalah-pill">${escHtml(g.risalah || 'Risalah I & II')}</span>
-          <button type="button" class="ar-speak-btn" data-glos-ar="${escHtml(g.termAr)}">🔊 Sebut</button>
+          <button type="button" class="ar-speak-btn" data-glos-ar="${escHtml(g.termAr)}">${svgIcon('i-volume', 'ic ic-sm')} Sebut</button>
         </div>
         <div class="glossary-term-ar" dir="rtl" lang="ar">${escHtml(state.showTashkil ? g.termAr : stripTashkil(g.termAr))}</div>
         <div class="glossary-translit">${escHtml(g.translit)} · ${escHtml(g.standard)}</div>
@@ -524,7 +609,7 @@
     `).join('') || '<p>Tiada istilah glosari sepadan.</p>';
 
     $('#glossaryGrid').querySelectorAll('[data-glos-ar]').forEach(btn => {
-      btn.addEventListener('click', () => speakArabicTexts([btn.dataset.glosAr]));
+      btn.addEventListener('click', () => speakArabicQueue([{ text: btn.dataset.glosAr, blockId: null }]));
     });
   }
 
@@ -625,7 +710,8 @@
     Object.entries(state.quizAnswers).forEach(([qi, picked]) => {
       if (DATA.quiz[qi]?.ans === picked) score += 1;
     });
-    $('#quizScoreText').textContent = `Skor: ${score} / ${DATA.quiz.length}`;
+    const answeredCount = Object.keys(state.quizAnswers).length;
+    $('#quizScoreText').textContent = `Skor: ${score} / ${DATA.quiz.length} (${answeredCount} dijawab)`;
 
     box.innerHTML = DATA.quiz.map((item, qi) => {
       const picked = state.quizAnswers[qi];
@@ -689,12 +775,12 @@
   function openFootnoteModal(num) {
     const fn = DATA.footnotes.find(f => f.num === num);
     if (!fn) return;
-    $('#fnModalTitle').textContent = `📑 Nota Kaki [${fn.num}] · ${fn.risalah}`;
+    $('#fnModalTitle').innerHTML = `${svgIcon('i-file')} Nota Kaki [${fn.num}] · ${escHtml(fn.risalah)}`;
     $('#fnModalBody').innerHTML = `
       <p style="margin-top:0;font-size:0.86rem;color:var(--text-muted);"><strong>Rujukan Fasal:</strong> ${escHtml(fn.section)}</p>
-      <p style="font-size:1rem;line-height:1.7;">${formatMalayText(fn.text)}</p>
+      <p style="font-size:1rem;line-height:1.72;">${formatMalayText(fn.text)}</p>
     `;
-    $('#fnModal').classList.remove('hidden');
+    openDialog($('#fnModal'));
   }
 
   /* ================== GLOBAL SEARCH & BOOKMARKS ================== */
@@ -764,7 +850,7 @@
     listEl.querySelectorAll('.search-result-item').forEach(el => {
       el.addEventListener('click', () => {
         const h = hits[parseInt(el.dataset.hitIdx, 10)];
-        $('#searchModal').classList.add('hidden');
+        closeDialog($('#searchModal'));
         if (typeof h.chIdx === 'number') {
           jumpToSubtopic(h.chIdx, h.stIdx);
         } else if (h.fnNum) {
@@ -779,7 +865,7 @@
   function renderBookmarksModal() {
     const box = $('#bookmarksList');
     if (state.bookmarks.size === 0) {
-      box.innerHTML = '<p style="color:var(--text-muted);">Belum ada fasal ditandakan. Klik butang «🔖 Tanda» ketika membaca.</p>';
+      box.innerHTML = '<p style="color:var(--text-muted);">Belum ada fasal ditandakan. Klik butang «Tanda» ketika membaca.</p>';
       return;
     }
     const items = getFlatSubtopics('all').filter(x => state.bookmarks.has(x.st.id));
@@ -789,13 +875,13 @@
           <span class="risalah-pill">${escHtml(x.ch.risalahLabel)}</span>
           <strong style="display:block;color:var(--primary);">${escHtml(x.st.num)}  ${escHtml(x.st.title)}</strong>
         </div>
-        <button type="button" class="ctrl-btn" data-bm-del="${escHtml(x.st.id)}">✕ Buang</button>
+        <button type="button" class="ctrl-btn" data-bm-del="${escHtml(x.st.id)}">${svgIcon('i-close', 'ic ic-sm')} Buang</button>
       </div>
     `).join('');
 
     box.querySelectorAll('[data-bm-ch]').forEach(el => {
       el.addEventListener('click', () => {
-        $('#bookmarksModal').classList.add('hidden');
+        closeDialog($('#bookmarksModal'));
         jumpToSubtopic(parseInt(el.dataset.bmCh, 10), parseInt(el.dataset.bmSt, 10));
       });
     });
@@ -811,7 +897,7 @@
     });
   }
 
-  /* ================== ARABIC WEB SPEECH TTS ================== */
+  /* ================== ARABIC WEB SPEECH TTS + ACTIVE HIGHLIGHT ================== */
   function populateArabicVoices() {
     if (!('speechSynthesis' in window)) {
       $('#arVoiceBar').classList.add('hidden');
@@ -849,23 +935,37 @@
     return String(raw || '').replace(/[﴿﴾۝«»*]/g, '').trim();
   }
 
+  function clearSpeakingHighlight() {
+    $$('.block-row.speaking-active').forEach(el => el.classList.remove('speaking-active'));
+  }
+
   function stopTTS() {
     state.ttsQueue = [];
     state.ttsActive = false;
+    clearSpeakingHighlight();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     $('#ttsStopBtn')?.classList.add('hidden');
     if ($('#ttsStatusText')) $('#ttsStatusText').textContent = 'Sedia membaca teks Arab bertasykil penuh';
   }
 
   function speakNextInQueue() {
+    clearSpeakingHighlight();
     if (!state.ttsQueue.length) {
       stopTTS();
       return;
     }
-    const text = cleanTtsArabic(state.ttsQueue.shift());
+    const item = state.ttsQueue.shift();
+    const text = cleanTtsArabic(item.text);
     if (!text) {
       speakNextInQueue();
       return;
+    }
+    if (item.blockId) {
+      const el = document.getElementById(item.blockId);
+      if (el) {
+        el.classList.add('speaking-active');
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     }
     const utt = new SpeechSynthesisUtterance(text);
     utt.lang = 'ar-SA';
@@ -880,13 +980,13 @@
     window.speechSynthesis.speak(utt);
   }
 
-  function speakArabicTexts(texts) {
+  function speakArabicQueue(items) {
     if (!('speechSynthesis' in window)) {
       alert('Pelayar anda tidak menyokong ciri pembacaan suara (Web Speech API).');
       return;
     }
     stopTTS();
-    state.ttsQueue = texts.filter(Boolean);
+    state.ttsQueue = items.filter(x => x && x.text);
     if (!state.ttsQueue.length) return;
     state.ttsActive = true;
     $('#ttsStopBtn').classList.remove('hidden');
@@ -900,6 +1000,17 @@
     $('#fontDecBtn').addEventListener('click', () => applyFontSize(state.readerFontPx - 1));
     $('#fontIncBtn').addEventListener('click', () => applyFontSize(state.readerFontPx + 1));
     $('#printBtn').addEventListener('click', () => window.print());
+    $('#focusModeBtn').addEventListener('click', () => toggleFocusMode());
+    $('#toggleHeroCompactBtn').addEventListener('click', () => applyHeroCompact(!state.heroCompact));
+
+    $$('[data-quick-risalah]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.quickRisalah;
+        const targetBtn = $(`#risalahSwitcher .ris-btn[data-risalah="${target}"]`);
+        if (targetBtn) targetBtn.click();
+        switchTab('reader');
+      });
+    });
 
     $$('#tabNav .tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
@@ -944,7 +1055,12 @@
 
     $('#ttsChapterBtn').addEventListener('click', () => {
       const st = DATA.chapters[state.chIdx].subtopics[state.stIdx];
-      speakArabicTexts([st.titleAr, ...st.arabicBlocks.map(a => a.ar)].filter(Boolean));
+      const queue = [];
+      if (st.titleAr) queue.push({ text: st.titleAr, blockId: null });
+      st.arabicBlocks.forEach((a, bi) => {
+        if (a.ar) queue.push({ text: a.ar, blockId: `blk-${st.id}-${bi}` });
+      });
+      speakArabicQueue(queue);
     });
     $('#ttsStopBtn').addEventListener('click', stopTTS);
     $('#arVoiceSelect').addEventListener('change', (e) => {
@@ -985,33 +1101,28 @@
       renderReader();
     });
 
-    // Modals
+    // Native <dialog> Modals
     $('#openSearchBtn').addEventListener('click', () => {
-      $('#searchModal').classList.remove('hidden');
+      openDialog($('#searchModal'));
       setTimeout(() => $('#globalSearchInput').focus(), 40);
     });
-    $('#closeSearchModal').addEventListener('click', () => $('#searchModal').classList.add('hidden'));
+    $('#closeSearchModal').addEventListener('click', () => closeDialog($('#searchModal')));
     $('#globalSearchInput').addEventListener('input', runGlobalSearch);
 
     $('#openBookmarksBtn').addEventListener('click', () => {
       renderBookmarksModal();
-      $('#bookmarksModal').classList.remove('hidden');
+      openDialog($('#bookmarksModal'));
     });
-    $('#closeBookmarksModal').addEventListener('click', () => $('#bookmarksModal').classList.add('hidden'));
-    $('#closeFnModal').addEventListener('click', () => $('#fnModal').classList.add('hidden'));
-    $('#closeLightboxModal').addEventListener('click', () => $('#lightboxModal').classList.add('hidden'));
+    $('#closeBookmarksModal').addEventListener('click', () => closeDialog($('#bookmarksModal')));
+    $('#closeFnModal').addEventListener('click', () => closeDialog($('#fnModal')));
+    $('#closeLightboxModal').addEventListener('click', () => closeDialog($('#lightboxModal')));
     $('#lightboxJumpBtn').addEventListener('click', () => {
-      $('#lightboxModal').classList.add('hidden');
+      closeDialog($('#lightboxModal'));
       if (state.lightboxTarget) {
         jumpToSubtopic(state.lightboxTarget.chIdx, state.lightboxTarget.stIdx);
       }
     });
 
-    $$('.modal .modal-backdrop').forEach(bg => {
-      bg.addEventListener('click', () => bg.closest('.modal').classList.add('hidden'));
-    });
-
-    // Secondary tabs filters
     $$('#infographicFilter .seg-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.infographicCat = btn.dataset.cat;
@@ -1029,21 +1140,27 @@
       renderQuiz();
     });
 
-    // Keyboard Shortcuts
+    window.addEventListener('scroll', updateScrollReadLine, { passive: true });
+
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        $('#searchModal').classList.remove('hidden');
+        openDialog($('#searchModal'));
         setTimeout(() => $('#globalSearchInput').focus(), 40);
         return;
       }
       if (e.key === 'Escape') {
-        $$('.modal').forEach(m => m.classList.add('hidden'));
+        if (state.focusMode) toggleFocusMode(false);
         closeMobileSidebar();
         return;
       }
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if ($$('dialog[open]').length > 0) return;
+      if (e.key.toLowerCase() === 'f') {
+        toggleFocusMode();
+        return;
+      }
       if (state.activeTab === 'reader') {
         if (e.key === 'ArrowLeft') $('#prevSubBtn').click();
         else if (e.key === 'ArrowRight') $('#nextSubBtn').click();
@@ -1054,6 +1171,7 @@
   function restoreControlStates() {
     applyTheme(state.theme);
     applyFontSize(state.readerFontPx);
+    applyHeroCompact(state.heroCompact);
     $$('#risalahSwitcher .ris-btn').forEach(b => b.classList.toggle('active', b.dataset.risalah === state.risalahFilter));
     $$('#viewScopeToggle .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.scope === state.viewScope));
     $$('#langModeToggle .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === state.langMode));
@@ -1063,6 +1181,7 @@
   }
 
   function init() {
+    installDialogLightDismissFallback();
     restoreControlStates();
     bindEvents();
     initSummaryFilter();
