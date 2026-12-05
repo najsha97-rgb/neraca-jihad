@@ -962,23 +962,40 @@
     updateVoiceQualityHint(activeVoice);
   }
 
-  function cleanTtsArabic(raw) {
-    return String(raw || '')
+  function getActiveVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    return voices.find(v => v.voiceURI === state.selectedVoiceURI)
+      || voices.find(v => /^ar/i.test(v.lang))
+      || null;
+  }
+
+  function cleanTtsArabic(raw, isOnlineNeural = false) {
+    let s = String(raw || '')
       .replace(/[\u0640\u06D6-\u06ED\u06DD﴿﴾۝«»*•\[\]()]/g, ' ') // buang tatweel, tanda waqf, kurungan & simbol
       .replace(/\u0671/g, '\u0627')                                 // Alif Waslah (ٱ) -> Alif (ا)
       .replace(/إِلَ?\u0670ه/g, 'إِلَاه')                           // pastikan mad jelas pada ilah
       .replace(/\u0649\u0670/g, '\u0649')                           // عَلَىٰ -> عَلَى, إِلَىٰ -> إِلَى, حَتَّىٰ -> حَتَّى
       .replace(/\u064E?\u0670/g, '\u064E')                          // هٰذَا -> هَذَا, ذٰلِكَ -> ذَلِكَ, الرَّحْمٰن -> الرَّحْمَن
-      .replace(/([\u064B-\u0650])\u0651/g, '\u0651$1')              // seragamkan susunan syaddah + baris untuk enjin Google/Naayf
+      .replace(/([\u064B-\u0650])\u0651/g, '\u0651$1')              // seragamkan susunan syaddah + baris
       .replace(/\u0627\u064B/g, '\u064B\u0627')                      // seragamkan tanwin fathah sebelum alif (اً -> ًا)
       .replace(/\.{2,}|—|–/g, '، ')                                 // tukar elipsis & sengkang panjang ke jeda koma halus
       .replace(/([،؛:؟!.])([^\s])/g, '$1 $2')                       // pastikan jarak selepas tanda baca
       .replace(/\s+/g, ' ')
       .trim();
+
+    if (!isOnlineNeural) {
+      // Untuk Chrome (Google العربية) & Brave (Naayf): baca ta' marbutah (ة) berbaris di tengah ayat (waṣl) sebagai ت
+      // supaya "وَالصَّلَاةُ وَالسَّلَامُ" dibaca "waṣ-ṣalātu was-salām", bukan "waṣ-ṣalāhu"
+      s = s
+        .replace(/\u0629\u064B(?=\s+[\u0621-\u064A])/g, '\u062A\u064B\u0627')
+        .replace(/\u0629([\u064E\u064F\u0650\u064C\u064D])(?=\s+[\u0621-\u064A])/g, '\u062A$1');
+    }
+    return s;
   }
 
-  function splitSpeechChunks(text) {
-    const cleaned = cleanTtsArabic(text);
+  function splitSpeechChunks(text, isOnlineNeural = false) {
+    const cleaned = cleanTtsArabic(text, isOnlineNeural);
     if (!cleaned) return [];
     const parts = cleaned.split(/(?<=[.!?؟،؛:])\s+/);
     const out = [];
@@ -1012,9 +1029,7 @@
     clearSpeakingHighlight();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     $('#ttsStopBtn')?.classList.add('hidden');
-    const voices = ('speechSynthesis' in window ? window.speechSynthesis.getVoices() : []) || [];
-    const activeVoice = voices.find(v => v.voiceURI === state.selectedVoiceURI) || voices.find(v => /^ar/i.test(v.lang));
-    updateVoiceQualityHint(activeVoice);
+    updateVoiceQualityHint(getActiveVoice());
   }
 
   function speakNextInQueue() {
@@ -1024,7 +1039,9 @@
       return;
     }
     const item = state.ttsQueue.shift();
-    const text = cleanTtsArabic(item.text);
+    const voice = getActiveVoice();
+    const isOnlineNeural = !!(voice && /online|natural/i.test(voice.name || ''));
+    const text = cleanTtsArabic(item.text, isOnlineNeural);
     if (!text) {
       speakNextInQueue();
       return;
@@ -1039,9 +1056,7 @@
     const utt = new SpeechSynthesisUtterance(text);
     utt.lang = 'ar-SA';
     utt.rate = state.ttsRate;
-    const voices = window.speechSynthesis.getVoices() || [];
-    const match = voices.find(v => v.voiceURI === state.selectedVoiceURI) || voices.find(v => /^ar/i.test(v.lang));
-    if (match) utt.voice = match;
+    if (voice) utt.voice = voice;
     utt.onend = () => {
       if (state.ttsActive) speakNextInQueue();
     };
@@ -1055,10 +1070,12 @@
       return;
     }
     stopTTS();
+    const voice = getActiveVoice();
+    const isOnlineNeural = !!(voice && /online|natural/i.test(voice.name || ''));
     const expanded = [];
     for (const item of items) {
       if (!item || !item.text) continue;
-      for (const chunk of splitSpeechChunks(item.text)) {
+      for (const chunk of splitSpeechChunks(item.text, isOnlineNeural)) {
         expanded.push({ text: chunk, blockId: item.blockId || null });
       }
     }
