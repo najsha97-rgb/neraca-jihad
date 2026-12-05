@@ -532,6 +532,13 @@
     $('#lightboxImg').src = poster.src;
     $('#lightboxImg').alt = poster.title;
     $('#lightboxCaption').textContent = `${poster.subtitle} (${poster.sourceRef})`;
+    const stage = $('#lightboxStage');
+    if (stage) {
+      stage.className = 'lightbox-stage zoom-wide';
+      stage.scrollTop = 0;
+      stage.scrollLeft = 0;
+    }
+    $$('#lightboxZoomToggle .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.zoom === 'wide'));
     openDialog($('#lightboxModal'));
   }
 
@@ -1471,6 +1478,18 @@
     $('#closeBookmarksModal').addEventListener('click', () => closeDialog($('#bookmarksModal')));
     $('#closeFnModal').addEventListener('click', () => closeDialog($('#fnModal')));
     $('#closeLightboxModal').addEventListener('click', () => closeDialog($('#lightboxModal')));
+    $$('#lightboxZoomToggle .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.zoom;
+        $$('#lightboxZoomToggle .seg-btn').forEach(x => x.classList.toggle('active', x === btn));
+        const stage = $('#lightboxStage');
+        if (stage) {
+          stage.className = `lightbox-stage zoom-${mode}`;
+          stage.scrollTop = 0;
+          stage.scrollLeft = 0;
+        }
+      });
+    });
     $('#lightboxJumpBtn').addEventListener('click', () => {
       closeDialog($('#lightboxModal'));
       if (state.lightboxTarget) {

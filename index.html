@@ -453,11 +453,18 @@
       <button class="modal-close" id="closeLightboxModal" type="button" aria-label="Tutup"><svg class="ic"><use href="#i-close"/></svg></button>
     </div>
     <div class="modal-body lightbox-body">
-      <img id="lightboxImg" src="" alt="" />
-      <p id="lightboxCaption" class="lightbox-caption"></p>
-      <div class="lightbox-actions">
+      <div class="lightbox-toolbar">
+        <div class="seg-group" id="lightboxZoomToggle" role="group" aria-label="Mod Zum Infografik">
+          <button class="seg-btn active" data-zoom="wide" type="button">Muat Lebar</button>
+          <button class="seg-btn" data-zoom="fit" type="button">Muat Skrin</button>
+          <button class="seg-btn" data-zoom="150" type="button">Zum 150%</button>
+        </div>
         <button id="lightboxJumpBtn" class="ctrl-btn primary" type="button"><svg class="ic"><use href="#i-book"/></svg> Buka Fasal Rujukan</button>
       </div>
+      <div id="lightboxStage" class="lightbox-stage zoom-wide">
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+      <p id="lightboxCaption" class="lightbox-caption"></p>
     </div>
   </dialog>
 
