@@ -257,12 +257,12 @@ body[data-theme="dark"] .ctrl-btn.primary { color: #07140f; }
 }
 body[data-theme="dark"] .badge-pill { color: #07140f; }
 
-/* Editorial Masthead Hero */
+/* Editorial Masthead Hero (Soft Muted Plum-Rosewood Dusk — 'redup' & tenang menatap) */
 .hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #033326 0%, #05503b 52%, #093e30 100%);
-  color: #f8fafc;
+  background: linear-gradient(135deg, #6B3455 0%, #824267 52%, #5E2C49 100%);
+  color: #fdf8fa;
   padding: 1.75rem 1.25rem 1.6rem;
   border-bottom: 3px solid var(--gold-bright);
 }
@@ -273,7 +273,7 @@ body[data-theme="dark"] .badge-pill { color: #07140f; }
   pointer-events: none;
   background-image:
     radial-gradient(circle at 20% 30%, #fde68a 1px, transparent 1px),
-    radial-gradient(circle at 80% 70%, #6ee7b7 1px, transparent 1px);
+    radial-gradient(circle at 80% 70%, #f5d0e2 1px, transparent 1px);
   background-size: 28px 28px;
 }
 .hero-inner { position: relative; max-width: 1400px; margin: 0 auto; }
@@ -297,8 +297,8 @@ body[data-theme="dark"] .badge-pill { color: #07140f; }
   font-size: 0.78rem;
   padding: 0.26rem 0.72rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.11);
-  border: 1px solid rgba(253, 230, 138, 0.34);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(253, 230, 138, 0.38);
   backdrop-filter: blur(4px);
 }
 .hero-credit strong { color: #fde68a; }
@@ -320,63 +320,63 @@ body[data-theme="dark"] .badge-pill { color: #07140f; }
 .hero-subtitle {
   margin: 0 0 1rem;
   max-width: 760px;
-  color: #dcf2e8;
+  color: #f6e8ef;
   font-size: 0.94rem;
   line-height: 1.6;
 }
 .hero-stats { display: flex; flex-wrap: wrap; gap: 0.42rem; }
 .stat-pill {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   padding: 0.24rem 0.65rem;
   border-radius: 7px;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #ecfdf5;
+  color: #fdf2f7;
 }
 
 /* Quick-Resume Bento Panel inside Masthead */
 .hero-bento {
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(253, 230, 138, 0.32);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(253, 230, 138, 0.34);
   border-radius: 16px;
   padding: 1rem 1.1rem;
   backdrop-filter: blur(10px);
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 12px 30px rgba(46, 12, 33, 0.22);
 }
 .bento-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
 .bento-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #fde68a; }
 .bento-collapse-btn {
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(0, 0, 0, 0.18);
-  color: #ecfdf5;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(54, 20, 41, 0.28);
+  color: #fdf2f7;
   border-radius: 999px;
   padding: 0.18rem 0.62rem;
   font-size: 0.73rem;
   font-weight: 600;
   cursor: pointer;
 }
-.bento-collapse-btn:hover { background: rgba(255, 255, 255, 0.2); }
+.bento-collapse-btn:hover { background: rgba(255, 255, 255, 0.22); }
 .bento-resume-box {
-  background: rgba(3, 35, 26, 0.46);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(54, 20, 41, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 11px;
   padding: 0.72rem 0.85rem;
 }
-.bento-resume-meta { font-size: 0.72rem; color: #a7f3d0; font-weight: 600; }
+.bento-resume-meta { font-size: 0.72rem; color: #f5d0e2; font-weight: 600; }
 .bento-resume-title { font-weight: 700; font-size: 0.93rem; color: #ffffff; margin: 0.12rem 0 0.5rem; line-height: 1.35; }
-.hero-progress-meta { display: flex; justify-content: space-between; font-size: 0.77rem; color: #d1fae5; margin-bottom: 0.3rem; }
-.progress-track { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
-.progress-fill { height: 100%; background: linear-gradient(90deg, #fbbf24, #34d399); border-radius: 999px; transition: width 0.35s ease; }
+.hero-progress-meta { display: flex; justify-content: space-between; font-size: 0.77rem; color: #fae8f0; margin-bottom: 0.3rem; }
+.progress-track { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #fbbf24, #f472b6); border-radius: 999px; transition: width 0.35s ease; }
 
 .bento-launchers { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
 .bento-launch-btn {
   text-align: left;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.09);
   color: #fff;
   border-radius: 10px;
   padding: 0.55rem 0.7rem;
@@ -386,10 +386,10 @@ body[data-theme="dark"] .badge-pill { color: #07140f; }
   gap: 0.14rem;
   transition: transform 0.16s ease, background 0.16s ease;
 }
-.bento-launch-btn:hover { background: rgba(255, 255, 255, 0.18); transform: translateY(-1px); }
+.bento-launch-btn:hover { background: rgba(255, 255, 255, 0.19); transform: translateY(-1px); }
 .bl-tag { font-size: 0.76rem; font-weight: 800; color: #fde68a; }
-.bl-tag.r1 { color: #6ee7b7; }
-.bl-sub { font-size: 0.73rem; color: #e2f2eb; }
+.bl-tag.r1 { color: #a7f3d0; }
+.bl-sub { font-size: 0.73rem; color: #f6e8ef; }
 
 /* Compact Collapsed Masthead State */
 .hero.is-compact { padding: 0.55rem 1.25rem; }
