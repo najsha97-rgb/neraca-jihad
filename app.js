@@ -906,6 +906,29 @@
   }
 
   /* ================== ARABIC WEB SPEECH TTS + ACTIVE HIGHLIGHT ================== */
+  function getVoiceScore(v) {
+    const name = (v.name || '').toLowerCase();
+    const lang = (v.lang || '').toLowerCase().replace('_', '-');
+    const isOnline = /online|natural/.test(name);
+    if (/hamed/.test(name) && isOnline) return 1;
+    if (/zariyah|salma|shakir|bassel|hamdan|omar|layla/.test(name) && isOnline) return 2;
+    if (isOnline) return 3;
+    if (/maged|tarik|laila/.test(name)) return 4;
+    if (/google/.test(name)) return 5;
+    if (/hamed/.test(name)) return 6;
+    if (/naayf|zariyah|salma|shakir/.test(name)) return 7;
+    if (lang === 'ar-sa') return 8;
+    return 9;
+  }
+
+  function updateVoiceQualityHint(voice) {
+    if (state.ttsActive || !$('#ttsStatusText')) return;
+    const isOnline = voice && /online|natural/i.test(voice.name || '');
+    $('#ttsStatusText').textContent = isOnline
+      ? 'Suara Neural Studio aktif — kualiti Fusha paling jelas'
+      : 'Suara sistem/pelayar aktif (guna Microsoft Edge untuk suara Neural Hamed/Zariyah)';
+  }
+
   function populateArabicVoices() {
     if (!('speechSynthesis' in window)) {
       $('#arVoiceBar').classList.add('hidden');
@@ -917,19 +940,17 @@
 
     if (arVoices.length === 0) {
       sel.innerHTML = '<option value="">Suara Arab Lalai Pelayar (ar-SA)</option>';
+      updateVoiceQualityHint(null);
       return;
     }
 
-    const preferredOrder = ['Hamed', 'Zariyah', 'Salma', 'Shakir', 'Tarik', 'Maged', 'Laila', 'Naayf', 'Google', 'Microsoft'];
-    arVoices.sort((a, b) => {
-      const ia = preferredOrder.findIndex(k => a.name.includes(k));
-      const ib = preferredOrder.findIndex(k => b.name.includes(k));
-      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    });
+    arVoices.sort((a, b) => getVoiceScore(a) - getVoiceScore(b));
 
-    sel.innerHTML = arVoices.map(v =>
-      `<option value="${escHtml(v.voiceURI)}">${escHtml(v.name)} (${escHtml(v.lang)})</option>`
-    ).join('');
+    sel.innerHTML = arVoices.map(v => {
+      const cleanName = v.name.replace(/Microsoft |Online \(Natural\) - /g, '');
+      const tag = /online|natural/i.test(v.name) ? ' · Neural' : '';
+      return `<option value="${escHtml(v.voiceURI)}">${escHtml(cleanName)}${tag} (${escHtml(v.lang)})</option>`;
+    }).join('');
 
     if (state.selectedVoiceURI && arVoices.some(v => v.voiceURI === state.selectedVoiceURI)) {
       sel.value = state.selectedVoiceURI;
@@ -937,15 +958,21 @@
       state.selectedVoiceURI = arVoices[0].voiceURI;
       sel.value = state.selectedVoiceURI;
     }
+    const activeVoice = arVoices.find(v => v.voiceURI === sel.value) || arVoices[0];
+    updateVoiceQualityHint(activeVoice);
   }
 
   function cleanTtsArabic(raw) {
     return String(raw || '')
-      .replace(/[\u0640\u06D6-\u06ED\u06DD﴿﴾۝«»*•]/g, '') // buang tatweel, tanda waqf Uthmani & simbol hiasan
-      .replace(/\u0671/g, '\u0627')                         // Alif Waslah (ٱ) -> Alif (ا)
-      .replace(/إِلَ?\u0670ه/g, 'إِلَاه')                   // pastikan sebutan ilah dengan mad jelas
-      .replace(/\u0649\u0670/g, '\u0649')                   // عَلَىٰ -> عَلَى, إِلَىٰ -> إِلَى, حَتَّىٰ -> حَتَّى (elak 'alata' di Edge Neural)
-      .replace(/\u064E?\u0670/g, '\u064E')                  // هٰذَا -> هَذَا, ذٰلِكَ -> ذَلِكَ, الرَّحْمٰن -> الرَّحْمَن
+      .replace(/[\u0640\u06D6-\u06ED\u06DD﴿﴾۝«»*•\[\]()]/g, ' ') // buang tatweel, tanda waqf, kurungan & simbol
+      .replace(/\u0671/g, '\u0627')                                 // Alif Waslah (ٱ) -> Alif (ا)
+      .replace(/إِلَ?\u0670ه/g, 'إِلَاه')                           // pastikan mad jelas pada ilah
+      .replace(/\u0649\u0670/g, '\u0649')                           // عَلَىٰ -> عَلَى, إِلَىٰ -> إِلَى, حَتَّىٰ -> حَتَّى
+      .replace(/\u064E?\u0670/g, '\u064E')                          // هٰذَا -> هَذَا, ذٰلِكَ -> ذَلِكَ, الرَّحْمٰن -> الرَّحْمَن
+      .replace(/([\u064B-\u0650])\u0651/g, '\u0651$1')              // seragamkan susunan syaddah + baris untuk enjin Google/Naayf
+      .replace(/\u0627\u064B/g, '\u064B\u0627')                      // seragamkan tanwin fathah sebelum alif (اً -> ًا)
+      .replace(/\.{2,}|—|–/g, '، ')                                 // tukar elipsis & sengkang panjang ke jeda koma halus
+      .replace(/([،؛:؟!.])([^\s])/g, '$1 $2')                       // pastikan jarak selepas tanda baca
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -985,7 +1012,9 @@
     clearSpeakingHighlight();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     $('#ttsStopBtn')?.classList.add('hidden');
-    if ($('#ttsStatusText')) $('#ttsStatusText').textContent = 'Sedia membaca teks Arab bertasykil penuh';
+    const voices = ('speechSynthesis' in window ? window.speechSynthesis.getVoices() : []) || [];
+    const activeVoice = voices.find(v => v.voiceURI === state.selectedVoiceURI) || voices.find(v => /^ar/i.test(v.lang));
+    updateVoiceQualityHint(activeVoice);
   }
 
   function speakNextInQueue() {
@@ -1113,6 +1142,9 @@
     $('#arVoiceSelect').addEventListener('change', (e) => {
       state.selectedVoiceURI = e.target.value;
       localStorage.setItem(STORAGE_KEYS.arVoice, state.selectedVoiceURI);
+      const voices = window.speechSynthesis.getVoices() || [];
+      const activeVoice = voices.find(v => v.voiceURI === state.selectedVoiceURI);
+      updateVoiceQualityHint(activeVoice);
     });
     $$('.speed-btn').forEach(btn => {
       btn.addEventListener('click', () => {
