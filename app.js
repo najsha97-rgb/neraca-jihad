@@ -970,19 +970,32 @@
       || null;
   }
 
+  function isBasmalahText(text) {
+    const plain = stripTashkil(String(text || '')).replace(/[^\u0621-\u064A\s]/g, '').trim();
+    return plain === 'بسم الله الرحمن الرحيم' || plain === 'بسم الله الرحمان الرحيم';
+  }
+
   function cleanTtsArabic(raw, isOnlineNeural = false) {
     let s = String(raw || '')
       .replace(/[\u0640\u06D6-\u06ED\u06DD﴿﴾۝«»*•\[\]()]/g, ' ') // buang tatweel, tanda waqf, kurungan & simbol
       .replace(/\u0671/g, '\u0627')                                 // Alif Waslah (ٱ) -> Alif (ا)
       .replace(/إِلَ?\u0670ه/g, 'إِلَاه')                           // pastikan mad jelas pada ilah
       .replace(/\u0649\u0670/g, '\u0649')                           // عَلَىٰ -> عَلَى, إِلَىٰ -> إِلَى, حَتَّىٰ -> حَتَّى
-      .replace(/\u064E?\u0670/g, '\u064E')                          // هٰذَا -> هَذَا, ذٰلِكَ -> ذَلِكَ, الرَّحْمٰن -> الرَّحْمَن
-      .replace(/([\u064B-\u0650])\u0651/g, '\u0651$1')              // seragamkan susunan syaddah + baris
+      .replace(/([\u064B-\u0650])\u0651/g, '\u0651$1')              // seragamkan susunan syaddah + baris sebelum rawatan khanjariyyah
+      .replace(/\u0627\u0644\u0631\u0651\u064E\u062D\u0652\u0645\u064E?\u0670\u0646([\u064E\u064F\u0650]?)/g, isOnlineNeural ? 'الرَّحْمَن$1' : 'الرَّحْمَان$1')
+      .replace(/\u064E?\u0670/g, '\u064E')                          // هٰذَا -> هَذَا, ذٰلِكَ -> ذَلِكَ
       .replace(/\u0627\u064B/g, '\u064B\u0627')                      // seragamkan tanwin fathah sebelum alif (اً -> ًا)
       .replace(/\.{2,}|—|–/g, '، ')                                 // tukar elipsis & sengkang panjang ke jeda koma halus
       .replace(/([،؛:؟!.])([^\s])/g, '$1 $2')                       // pastikan jarak selepas tanda baca
       .replace(/\s+/g, ' ')
       .trim();
+
+    if (isBasmalahText(s)) {
+      // Hentian waqaf neutral dan penuh adab pada hujung Basmalah ("ar-Raḥīm.") tanpa U+0670
+      s = isOnlineNeural
+        ? 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمْ.'
+        : 'بِسْمِ اللَّهِ الرَّحْمَانِ الرَّحِيمْ.';
+    }
 
     if (!isOnlineNeural) {
       // Untuk Chrome (Google العربية) & Brave (Naayf): baca ta' marbutah (ة) berbaris di tengah ayat (waṣl) sebagai ت
@@ -1055,10 +1068,16 @@
     }
     const utt = new SpeechSynthesisUtterance(text);
     utt.lang = 'ar-SA';
-    utt.rate = state.ttsRate;
+    const basmalahBlock = isBasmalahText(text);
+    utt.rate = basmalahBlock ? Math.min(state.ttsRate, 0.88) : state.ttsRate;
     if (voice) utt.voice = voice;
     utt.onend = () => {
-      if (state.ttsActive) speakNextInQueue();
+      if (!state.ttsActive) return;
+      if (basmalahBlock && state.ttsQueue.length > 0) {
+        setTimeout(() => { if (state.ttsActive) speakNextInQueue(); }, 220);
+      } else {
+        speakNextInQueue();
+      }
     };
     utt.onerror = () => stopTTS();
     window.speechSynthesis.speak(utt);
