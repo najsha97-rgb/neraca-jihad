@@ -940,7 +940,39 @@
   }
 
   function cleanTtsArabic(raw) {
-    return String(raw || '').replace(/[﴿﴾۝«»*]/g, '').trim();
+    return String(raw || '')
+      .replace(/[\u0640\u06D6-\u06ED\u06DD﴿﴾۝«»*•]/g, '') // buang tatweel, tanda waqf Uthmani & simbol hiasan
+      .replace(/\u0671/g, '\u0627')                         // Alif Waslah (ٱ) -> Alif (ا)
+      .replace(/إِلَ?\u0670ه/g, 'إِلَاه')                   // pastikan sebutan ilah dengan mad jelas
+      .replace(/\u0649\u0670/g, '\u0649')                   // عَلَىٰ -> عَلَى, إِلَىٰ -> إِلَى, حَتَّىٰ -> حَتَّى (elak 'alata' di Edge Neural)
+      .replace(/\u064E?\u0670/g, '\u064E')                  // هٰذَا -> هَذَا, ذٰلِكَ -> ذَلِكَ, الرَّحْمٰن -> الرَّحْمَن
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function splitSpeechChunks(text) {
+    const cleaned = cleanTtsArabic(text);
+    if (!cleaned) return [];
+    const parts = cleaned.split(/(?<=[.!?؟،؛:])\s+/);
+    const out = [];
+    for (const p of parts) {
+      if (p.length <= 210) {
+        out.push(p);
+      } else {
+        const words = p.split(' ');
+        let buf = '';
+        for (const w of words) {
+          if ((buf + ' ' + w).length > 200) {
+            if (buf) out.push(buf.trim());
+            buf = w;
+          } else {
+            buf = buf ? `${buf} ${w}` : w;
+          }
+        }
+        if (buf) out.push(buf.trim());
+      }
+    }
+    return out;
   }
 
   function clearSpeakingHighlight() {
@@ -994,7 +1026,14 @@
       return;
     }
     stopTTS();
-    state.ttsQueue = items.filter(x => x && x.text);
+    const expanded = [];
+    for (const item of items) {
+      if (!item || !item.text) continue;
+      for (const chunk of splitSpeechChunks(item.text)) {
+        expanded.push({ text: chunk, blockId: item.blockId || null });
+      }
+    }
+    state.ttsQueue = expanded;
     if (!state.ttsQueue.length) return;
     state.ttsActive = true;
     $('#ttsStopBtn').classList.remove('hidden');
