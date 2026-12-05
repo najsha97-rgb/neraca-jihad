@@ -1036,12 +1036,232 @@
     $$('.block-row.speaking-active').forEach(el => el.classList.remove('speaking-active'));
   }
 
+  /* ================== ORIGINAL MUSIC BOX: "GEMA DAMAI YANG HILANG" ================== */
+  const musicBox = {
+    ctx: null,
+    masterGain: null,
+    duckGain: null,
+    dryGain: null,
+    wetGain: null,
+    playing: false,
+    timerId: null,
+    nextBeatTime: 0,
+    curStep: 0, // 8th-note steps (0..127 across 16 bars of 4/4)
+    volume: parseFloat(localStorage.getItem('neraca_music_vol_v1') || '0.45'),
+  };
+
+  // 16-bar meditative chord & cantabile music-box pattern at 66 BPM (8th-note grid = 128 steps)
+  // Key: D minor (contemplative longing) -> F major (hopeful rahmah) -> gentle D minor turnaround
+  const DAMAI_BARS = [
+    // Bahagian A: Kerinduan akan Damai (Dm9 -> BbMaj7 -> Gm7 -> Asus4/A7)
+    { pad: 50, bass: [50, 57, 62, 65], mel: [77, null, 76, 74, 72, null, 69, null] }, // Bar 1: F5 E5 D5 C5 A4
+    { pad: 46, bass: [46, 53, 58, 62], mel: [70, 72, 74, null, 72, 70, 69, null] }, // Bar 2: Bb4 C5 D5 C5 Bb4 A4
+    { pad: 43, bass: [43, 50, 55, 58], mel: [67, null, 69, 70, 74, null, 72, 70] }, // Bar 3: G4 A4 Bb4 D5 C5 Bb4
+    { pad: 45, bass: [45, 52, 57, 61], mel: [69, null, 67, 65, 64, null, null, null] }, // Bar 4: A4 G4 F4 E4
+    { pad: 50, bass: [50, 57, 62, 65], mel: [74, null, 77, 79, 81, null, 77, null] }, // Bar 5: D5 F5 G5 A5 F5
+    { pad: 48, bass: [48, 55, 60, 64], mel: [76, null, 77, 79, 76, null, 74, null] }, // Bar 6: E5 F5 G5 E5 D5
+    { pad: 46, bass: [46, 53, 58, 62], mel: [70, null, 74, 76, 77, null, 74, 72] }, // Bar 7: Bb4 D5 E5 F5 D5 C5
+    { pad: 45, bass: [45, 52, 57, 61], mel: [69, null, 73, null, 74, null, 76, null] }, // Bar 8: A4 C#5 D5 E5
+    // Bahagian B: Rahmah & Ketenangan yang Kembali (FMaj7 -> C/E -> Dm7 -> Bb/C -> FMaj7 -> Gm7 -> C11 -> Dm9)
+    { pad: 53, bass: [53, 60, 65, 69], mel: [77, null, 81, null, 79, 77, 76, null] }, // Bar 9: F5 A5 G5 F5 E5
+    { pad: 52, bass: [52, 55, 60, 64], mel: [72, null, 76, 79, 77, null, 76, null] }, // Bar 10: C5 E5 G5 F5 E5
+    { pad: 50, bass: [50, 57, 62, 65], mel: [74, null, 77, 76, 74, null, 72, null] }, // Bar 11: D5 F5 E5 D5 C5
+    { pad: 46, bass: [46, 53, 58, 60], mel: [70, 72, 74, null, 72, null, 69, null] }, // Bar 12: Bb4 C5 D5 C5 A4
+    { pad: 53, bass: [53, 60, 65, 69], mel: [77, null, 79, 81, 84, null, 81, null] }, // Bar 13: F5 G5 A5 C6 A5
+    { pad: 43, bass: [43, 50, 55, 58], mel: [79, null, 77, 76, 74, null, 72, null] }, // Bar 14: G5 F5 E5 D5 C5
+    { pad: 48, bass: [48, 55, 60, 65], mel: [70, null, 74, 72, 69, null, 67, null] }, // Bar 15: Bb4 D5 C5 A4 G4
+    { pad: 50, bass: [50, 57, 62, 64], mel: [69, null, 72, null, 74, null, null, null] }, // Bar 16: A4 C5 D5 (rest)
+  ];
+
+  function midiToHz(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function createHallImpulse(ctx, seconds = 2.2) {
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        const decay = Math.pow(1 - i / len, 2.7);
+        data[i] = (Math.random() * 2 - 1) * decay * 0.45;
+      }
+    }
+    return buf;
+  }
+
+  function ensureMusicGraph() {
+    if (musicBox.ctx) return musicBox.ctx;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    const ctx = new AudioCtx();
+
+    const warmthFilter = ctx.createBiquadFilter();
+    warmthFilter.type = 'lowpass';
+    warmthFilter.frequency.value = 3400;
+    warmthFilter.Q.value = 0.6;
+
+    const dryGain = ctx.createGain();
+    dryGain.gain.value = 0.72;
+    const wetGain = ctx.createGain();
+    wetGain.gain.value = 0.34;
+
+    const convolver = ctx.createConvolver();
+    convolver.buffer = createHallImpulse(ctx, 2.3);
+
+    const masterGain = ctx.createGain();
+    masterGain.gain.value = musicBox.volume * 0.55;
+    const duckGain = ctx.createGain();
+    duckGain.gain.value = state.ttsActive ? 0.16 : 1.0;
+
+    warmthFilter.connect(dryGain);
+    warmthFilter.connect(convolver);
+    convolver.connect(wetGain);
+    dryGain.connect(masterGain);
+    wetGain.connect(masterGain);
+    masterGain.connect(duckGain);
+    duckGain.connect(ctx.destination);
+
+    musicBox.ctx = ctx;
+    musicBox.warmthFilter = warmthFilter;
+    musicBox.masterGain = masterGain;
+    musicBox.duckGain = duckGain;
+    musicBox.dryGain = dryGain;
+    musicBox.wetGain = wetGain;
+    return ctx;
+  }
+
+  function playMusicTine(midi, when, dur = 1.6, vel = 0.22, isBass = false) {
+    const ctx = musicBox.ctx;
+    if (!ctx || !musicBox.warmthFilter) return;
+    const freq = midiToHz(midi);
+
+    // Warm fundamental sine
+    const osc1 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, when);
+    g1.gain.setValueAtTime(0.0001, when);
+    g1.gain.linearRampToValueAtTime(vel, when + 0.01);
+    g1.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    osc1.connect(g1);
+    g1.connect(musicBox.warmthFilter);
+    osc1.start(when);
+    osc1.stop(when + dur + 0.04);
+
+    // Subtle celesta music-box octave harmonic
+    if (!isBass) {
+      const osc2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(freq * 2, when);
+      g2.gain.setValueAtTime(0.0001, when);
+      g2.gain.linearRampToValueAtTime(vel * 0.15, when + 0.006);
+      g2.gain.exponentialRampToValueAtTime(0.0001, when + Math.min(dur * 0.45, 0.55));
+      osc2.connect(g2);
+      g2.connect(musicBox.warmthFilter);
+      osc2.start(when);
+      osc2.stop(when + Math.min(dur * 0.45, 0.55) + 0.04);
+    }
+  }
+
+  function playWarmPad(midi, when, dur = 3.6) {
+    const ctx = musicBox.ctx;
+    if (!ctx || !musicBox.warmthFilter) return;
+    const freq = midiToHz(midi);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, when);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.linearRampToValueAtTime(0.042, when + 0.85);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    osc.connect(g);
+    g.connect(musicBox.warmthFilter);
+    osc.start(when);
+    osc.stop(when + dur + 0.05);
+  }
+
+  function scheduleMusicSteps() {
+    const ctx = musicBox.ctx;
+    if (!ctx || !musicBox.playing) return;
+    const eighthSec = 60 / 66 / 2; // ~0.4545s per 8th note at 66 BPM
+    while (musicBox.nextBeatTime < ctx.currentTime + 0.4) {
+      const barIdx = Math.floor(musicBox.curStep / 8) % DAMAI_BARS.length;
+      const subStep = musicBox.curStep % 8;
+      const bar = DAMAI_BARS[barIdx];
+      const t = musicBox.nextBeatTime;
+
+      if (subStep === 0) {
+        playWarmPad(bar.pad, t, eighthSec * 8.2);
+      }
+      if (subStep % 2 === 0) {
+        const bassNote = bar.bass[(subStep / 2) % bar.bass.length];
+        if (bassNote) playMusicTine(bassNote, t, 1.8, 0.11, true);
+      }
+      const melNote = bar.mel[subStep];
+      if (melNote) {
+        playMusicTine(melNote, t, 1.95, 0.21, false);
+      }
+
+      musicBox.nextBeatTime += eighthSec;
+      musicBox.curStep = (musicBox.curStep + 1) % (DAMAI_BARS.length * 8);
+    }
+  }
+
+  function setMusicDuck(ducked) {
+    if (!musicBox.ctx || !musicBox.duckGain) return;
+    const now = musicBox.ctx.currentTime;
+    musicBox.duckGain.gain.cancelScheduledValues(now);
+    musicBox.duckGain.gain.setValueAtTime(musicBox.duckGain.gain.value, now);
+    musicBox.duckGain.gain.linearRampToValueAtTime(ducked ? 0.16 : 1.0, now + (ducked ? 0.35 : 0.9));
+  }
+
+  function syncMusicUI() {
+    const btn = $('#musicBoxBtn');
+    const ppBtn = $('#musicPlayPauseBtn');
+    const strip = $('#musicBoxStrip');
+    if (btn) btn.classList.toggle('is-playing', musicBox.playing);
+    if (ppBtn) {
+      ppBtn.innerHTML = musicBox.playing
+        ? `${svgIcon('i-pause')} Jeda`
+        : `${svgIcon('i-music')} Mainkan`;
+    }
+    if (strip && musicBox.playing) strip.classList.remove('hidden');
+  }
+
+  function startMusicBox() {
+    const ctx = ensureMusicGraph();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    if (musicBox.playing) return;
+    musicBox.playing = true;
+    musicBox.nextBeatTime = ctx.currentTime + 0.08;
+    if (musicBox.timerId) clearInterval(musicBox.timerId);
+    musicBox.timerId = setInterval(scheduleMusicSteps, 100);
+    scheduleMusicSteps();
+    syncMusicUI();
+  }
+
+  function pauseMusicBox(hideStrip = false) {
+    musicBox.playing = false;
+    if (musicBox.timerId) {
+      clearInterval(musicBox.timerId);
+      musicBox.timerId = null;
+    }
+    if (hideStrip && $('#musicBoxStrip')) {
+      $('#musicBoxStrip').classList.add('hidden');
+    }
+    syncMusicUI();
+  }
+
   function stopTTS() {
     state.ttsQueue = [];
     state.ttsActive = false;
     clearSpeakingHighlight();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     $('#ttsStopBtn')?.classList.add('hidden');
+    setMusicDuck(false);
     updateVoiceQualityHint(getActiveVoice());
   }
 
@@ -1101,6 +1321,7 @@
     state.ttsQueue = expanded;
     if (!state.ttsQueue.length) return;
     state.ttsActive = true;
+    setMusicDuck(true);
     $('#ttsStopBtn').classList.remove('hidden');
     $('#ttsStatusText').textContent = `Sedang membaca (${state.ttsQueue.length} segmen Arab)...`;
     speakNextInQueue();
@@ -1109,6 +1330,25 @@
   /* ================== EVENT BINDINGS & INIT ================== */
   function bindEvents() {
     $$('.theme-btn').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.theme)));
+    $('#musicBoxBtn').addEventListener('click', () => {
+      if (musicBox.playing) pauseMusicBox(false);
+      else startMusicBox();
+    });
+    $('#musicPlayPauseBtn').addEventListener('click', () => {
+      if (musicBox.playing) pauseMusicBox(false);
+      else startMusicBox();
+    });
+    $('#musicCloseBtn').addEventListener('click', () => pauseMusicBox(true));
+    if ($('#musicVolSlider')) {
+      $('#musicVolSlider').value = String(musicBox.volume);
+      $('#musicVolSlider').addEventListener('input', (e) => {
+        musicBox.volume = parseFloat(e.target.value);
+        localStorage.setItem('neraca_music_vol_v1', String(musicBox.volume));
+        if (musicBox.masterGain && musicBox.ctx) {
+          musicBox.masterGain.gain.setTargetAtTime(musicBox.volume * 0.55, musicBox.ctx.currentTime, 0.06);
+        }
+      });
+    }
     $('#fontDecBtn').addEventListener('click', () => applyFontSize(state.readerFontPx - 1));
     $('#fontIncBtn').addEventListener('click', () => applyFontSize(state.readerFontPx + 1));
     $('#printBtn').addEventListener('click', () => window.print());

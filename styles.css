@@ -189,6 +189,42 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: var(--primary);
   background: var(--primary-soft);
 }
+.music-trigger.is-playing {
+  background: var(--gold-soft);
+  color: var(--gold);
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold-bright) 18%, transparent);
+}
+.music-strip {
+  background: linear-gradient(90deg, var(--primary-soft), var(--gold-soft));
+  border-bottom: 1px solid var(--border);
+  padding: 0.48rem 1.25rem;
+}
+.music-strip-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.7rem;
+}
+.music-meta { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+.music-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  box-shadow: 0 0 8px var(--gold-bright);
+  flex-shrink: 0;
+  animation: musicPulse 2.2s ease-in-out infinite;
+}
+@keyframes musicPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
+.music-title { display: block; font-size: 0.84rem; color: var(--primary); line-height: 1.2; }
+.music-sub { display: block; font-size: 0.75rem; color: var(--text-muted); }
+.music-controls { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+.music-vol-wrap { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+.music-vol-wrap input[type="range"] { width: 92px; accent-color: var(--primary); cursor: pointer; }
 .search-trigger { padding-right: 0.52rem; }
 .kbd-hint {
   font-family: inherit;
@@ -1099,7 +1135,7 @@ dialog::backdrop {
 
 /* Print */
 @media print {
-  .scroll-read-line, .topbar, .tab-nav, .reader-toolbar, .ar-voice-bar, .reader-sidebar, .reader-nav-footer, .ar-speak-btn, .app-footer { display: none !important; }
+  .scroll-read-line, .topbar, .music-strip, .tab-nav, .reader-toolbar, .ar-voice-bar, .reader-sidebar, .reader-nav-footer, .ar-speak-btn, .app-footer { display: none !important; }
   .hero-bento { display: none !important; }
   .reader-layout { grid-template-columns: 1fr !important; }
   .reader-article { border: none !important; box-shadow: none !important; padding: 0 !important; }

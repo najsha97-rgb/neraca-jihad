@@ -46,6 +46,8 @@
     <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
     <symbol id="i-arrow-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
     <symbol id="i-arrow-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
   </svg>
 
@@ -61,6 +63,10 @@
       </div>
 
       <div class="topbar-actions">
+        <button id="musicBoxBtn" class="btn-icon music-trigger" type="button" title="Mainkan Alunan Music Box Damai (Gubahan Asli)" aria-label="Mainkan Alunan Music Box Damai">
+          <svg class="ic"><use href="#i-music"/></svg>
+          <span class="hide-sm">Alunan Damai</span>
+        </button>
         <button id="openSearchBtn" class="btn-icon search-trigger" type="button" title="Carian Dwibahasa (Ctrl+K)" aria-label="Buka Carian Dwibahasa">
           <svg class="ic"><use href="#i-search"/></svg>
           <span class="hide-sm">Cari</span>
@@ -90,6 +96,31 @@
       </div>
     </div>
   </header>
+
+  <!-- Ambient Music Box Control Strip (Serambi Ketenteraman) -->
+  <div id="musicBoxStrip" class="music-strip hidden" role="region" aria-label="Pemain Alunan Music Box Damai">
+    <div class="music-strip-inner">
+      <div class="music-meta">
+        <span class="music-dot" aria-hidden="true"></span>
+        <div>
+          <strong class="music-title">Alunan Music Box: Gema «Damai Yang Hilang» (Gubahan Asli)</strong>
+          <span class="music-sub">Nada D Minor → F Major (66 BPM) · Menenangkan jiwa tatkala menelaah fiqh al-jihād &amp; raḥmah</span>
+        </div>
+      </div>
+      <div class="music-controls">
+        <button id="musicPlayPauseBtn" class="ctrl-btn primary" type="button">
+          <svg class="ic"><use href="#i-pause"/></svg> Jeda
+        </button>
+        <label class="music-vol-wrap" for="musicVolSlider" title="Laras kelantangan alunan latar">
+          <span class="hide-sm">Lantang:</span>
+          <input id="musicVolSlider" type="range" min="0.1" max="1" step="0.05" value="0.45" />
+        </label>
+        <button id="musicCloseBtn" class="ctrl-btn" type="button" aria-label="Henti dan tutup pemain">
+          <svg class="ic"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Editorial Masthead Hero with Quick-Resume Bento Card -->
   <section class="hero" id="heroMasthead">
