@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neraca-jihad-v15';
+const CACHE_NAME = 'neraca-jihad-v16';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const CORE_ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/maskable-512.png',
+  './images/hero-bg.jpg',
   './images/infografik-01-risalah-jihad-8-bahagian.png',
   './images/infografik-02-intisari-al-jihad.png',
   './images/infografik-03-pandangan-fuqaha-mazhab.png',

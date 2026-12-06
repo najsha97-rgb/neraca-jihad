@@ -112,12 +112,26 @@ body[data-theme="dark"] {
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
+  position: relative;
   margin: 0;
   background: var(--bg);
   color: var(--text);
   font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   line-height: 1.68;
   -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('./images/hero-bg.jpg') center center / cover no-repeat;
+  opacity: 0.36;
+}
+body[data-theme="dark"]::before {
+  opacity: 0.15;
+  filter: saturate(0.8) brightness(0.66);
 }
 
 .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -261,26 +275,47 @@ body[data-theme="dark"] .ctrl-btn.primary { color: #07140f; }
 }
 body[data-theme="dark"] .badge-pill { color: #07140f; }
 
-/* Editorial Masthead Hero (Soft Muted Plum-Rosewood Dusk — 'redup' & tenang menatap) */
+/* Editorial Sunlit Warm Ivory Hero (Selaras Wajah Baharu Usul al-Ifta') */
 .hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #6B3455 0%, #824267 52%, #5E2C49 100%);
-  color: #fdf8fa;
-  padding: 1.75rem 1.25rem 1.6rem;
-  border-bottom: 3px solid var(--gold-bright);
+  background:
+    radial-gradient(circle at 82% 38%, color-mix(in srgb, var(--gold-bright) 18%, transparent) 0%, transparent 52%),
+    radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--primary) 7%, transparent) 0%, transparent 45%),
+    linear-gradient(180deg, var(--surface) 0%, var(--surface-alt) 100%);
+  color: var(--text);
+  padding: 1.85rem 1.25rem 1.75rem;
+  border-bottom: 2px solid color-mix(in srgb, var(--gold-bright) 55%, var(--border));
+}
+.hero-photo-bg {
+  position: absolute;
+  inset: -2%;
+  background: url('./images/hero-bg.jpg') center center / cover no-repeat;
+  opacity: 0.8;
+  pointer-events: none;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--surface) 84%, transparent) 0%, color-mix(in srgb, var(--surface) 58%, transparent) 54%, color-mix(in srgb, var(--surface) 18%, transparent) 100%);
+  pointer-events: none;
+}
+body[data-theme="dark"] .hero-photo-bg {
+  opacity: 0.36;
+  filter: saturate(0.88) brightness(0.72);
 }
 .hero-geo-bg {
   position: absolute;
   inset: 0;
-  opacity: 0.09;
+  opacity: 0.18;
   pointer-events: none;
   background-image:
-    radial-gradient(circle at 20% 30%, #fde68a 1px, transparent 1px),
-    radial-gradient(circle at 80% 70%, #f5d0e2 1px, transparent 1px);
-  background-size: 28px 28px;
+    radial-gradient(circle at 20% 30%, var(--gold-bright) 1px, transparent 1px),
+    radial-gradient(circle at 80% 70%, var(--primary) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
-.hero-inner { position: relative; max-width: 1400px; margin: 0 auto; }
+.hero-inner { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; }
 .hero-grid {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
@@ -299,13 +334,14 @@ body[data-theme="dark"] .badge-pill { color: #07140f; }
   align-items: center;
   gap: 0.38rem;
   font-size: 0.78rem;
-  padding: 0.26rem 0.72rem;
+  padding: 0.26rem 0.74rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(253, 230, 138, 0.38);
-  backdrop-filter: blur(4px);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold-bright) 40%, var(--border));
+  color: var(--text);
+  backdrop-filter: blur(8px);
 }
-.hero-credit strong { color: #fde68a; }
+.hero-credit strong { color: var(--gold); }
 .hero-title {
   margin: 0;
   font-family: 'Amiri', Georgia, serif;
@@ -313,87 +349,89 @@ body[data-theme="dark"] .badge-pill { color: #07140f; }
   font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.1;
+  color: var(--text);
 }
 .hero-ar {
   font-family: 'Amiri', 'Traditional Arabic', 'Arabic Typesetting', 'Almarai', serif;
   font-size: clamp(1.22rem, 2.2vw, 1.68rem);
-  color: #fde68a;
+  color: var(--primary);
   margin: 0.35rem 0 0.55rem;
   line-height: 1.55;
 }
 .hero-subtitle {
   margin: 0 0 1rem;
   max-width: 760px;
-  color: #f6e8ef;
+  color: var(--text);
   font-size: 0.94rem;
   line-height: 1.6;
 }
 .hero-stats { display: flex; flex-wrap: wrap; gap: 0.42rem; }
 .stat-pill {
-  background: rgba(255, 255, 255, 0.13);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
   padding: 0.24rem 0.65rem;
   border-radius: 7px;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #fdf2f7;
+  color: var(--primary);
 }
 
 /* Quick-Resume Bento Panel inside Masthead */
 .hero-bento {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(253, 230, 138, 0.34);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold-bright) 42%, var(--border));
   border-radius: 16px;
   padding: 1rem 1.1rem;
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  box-shadow: 0 12px 30px rgba(46, 12, 33, 0.22);
+  box-shadow: var(--shadow);
 }
 .bento-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
-.bento-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #fde68a; }
+.bento-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); }
 .bento-collapse-btn {
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  background: rgba(54, 20, 41, 0.28);
-  color: #fdf2f7;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
   border-radius: 999px;
   padding: 0.18rem 0.62rem;
   font-size: 0.73rem;
   font-weight: 600;
   cursor: pointer;
 }
-.bento-collapse-btn:hover { background: rgba(255, 255, 255, 0.22); }
+.bento-collapse-btn:hover { border-color: var(--primary); color: var(--primary); }
 .bento-resume-box {
-  background: rgba(54, 20, 41, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: color-mix(in srgb, var(--surface-alt) 86%, transparent);
+  border: 1px solid var(--border);
   border-radius: 11px;
   padding: 0.72rem 0.85rem;
 }
-.bento-resume-meta { font-size: 0.72rem; color: #f5d0e2; font-weight: 600; }
-.bento-resume-title { font-weight: 700; font-size: 0.93rem; color: #ffffff; margin: 0.12rem 0 0.5rem; line-height: 1.35; }
-.hero-progress-meta { display: flex; justify-content: space-between; font-size: 0.77rem; color: #fae8f0; margin-bottom: 0.3rem; }
-.progress-track { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
-.progress-fill { height: 100%; background: linear-gradient(90deg, #fbbf24, #f472b6); border-radius: 999px; transition: width 0.35s ease; }
+.bento-resume-meta { font-size: 0.72rem; color: var(--gold); font-weight: 700; }
+.bento-resume-title { font-weight: 700; font-size: 0.93rem; color: var(--text); margin: 0.12rem 0 0.5rem; line-height: 1.35; }
+.hero-progress-meta { display: flex; justify-content: space-between; font-size: 0.77rem; color: var(--text-muted); margin-bottom: 0.3rem; }
+.progress-track { height: 7px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 16%, transparent); overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--gold-bright)); border-radius: 999px; transition: width 0.35s ease; }
 
 .bento-launchers { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
 .bento-launch-btn {
   text-align: left;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.09);
-  color: #fff;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--text);
   border-radius: 10px;
   padding: 0.55rem 0.7rem;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 0.14rem;
-  transition: transform 0.16s ease, background 0.16s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
 }
-.bento-launch-btn:hover { background: rgba(255, 255, 255, 0.19); transform: translateY(-1px); }
-.bl-tag { font-size: 0.76rem; font-weight: 800; color: #fde68a; }
-.bl-tag.r1 { color: #a7f3d0; }
-.bl-sub { font-size: 0.73rem; color: #f6e8ef; }
+.bento-launch-btn:hover { background: var(--primary-soft); border-color: var(--primary); transform: translateY(-1px); }
+.bl-tag { font-size: 0.76rem; font-weight: 800; color: var(--gold); }
+.bl-tag.r1 { color: var(--primary); }
+.bl-sub { font-size: 0.73rem; color: var(--text-muted); }
 
 /* Compact Collapsed Masthead State */
 .hero.is-compact { padding: 0.55rem 1.25rem; }
