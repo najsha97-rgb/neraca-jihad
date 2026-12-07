@@ -1193,6 +1193,48 @@ dialog::backdrop {
   }
 }
 
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input, textarea, select, [contenteditable="true"] {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+
+.toast-notice {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 300;
+  max-width: min(92vw, 560px);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.72rem 1.1rem;
+  border-radius: 10px;
+  background: #111827;
+  color: #ffffff;
+  border: 1.5px solid #e5a93c;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateY(90px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.28s ease, opacity 0.25s ease;
+}
+.toast-notice.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+@media (max-width: 620px) {
+  .toast-notice { white-space: normal; }
+}
+
 /* Print */
 @media print {
   .scroll-read-line, .topbar, .music-strip, .tab-nav, .reader-toolbar, .ar-voice-bar, .reader-sidebar, .reader-nav-footer, .ar-speak-btn, .app-footer { display: none !important; }
