@@ -110,11 +110,12 @@ body[data-theme="dark"] {
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; background: var(--bg); }
 body {
   position: relative;
+  isolation: isolate;
   margin: 0;
-  background: var(--bg);
+  background: transparent;
   color: var(--text);
   font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   line-height: 1.68;
@@ -126,12 +127,17 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url('./images/hero-bg.jpg') center center / cover no-repeat;
-  opacity: 0.36;
+  background: url('./images/hero-bg.jpg') center top / cover no-repeat;
+  opacity: 0.62;
+}
+body[data-theme="sepia"]::before {
+  opacity: 0.52;
+  filter: sepia(0.24) saturate(0.92);
 }
 body[data-theme="dark"]::before {
-  opacity: 0.15;
-  filter: saturate(0.8) brightness(0.66);
+  background-image: url('./images/hero-bg-dark.jpg');
+  opacity: 0.74;
+  filter: saturate(1.04) brightness(0.96);
 }
 
 .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -302,8 +308,9 @@ body[data-theme="dark"] .badge-pill { color: #07140f; }
   pointer-events: none;
 }
 body[data-theme="dark"] .hero-photo-bg {
-  opacity: 0.36;
-  filter: saturate(0.88) brightness(0.72);
+  background-image: url('./images/hero-bg-dark.jpg');
+  opacity: 0.90;
+  filter: saturate(1.04) brightness(0.96);
 }
 .hero-geo-bg {
   position: absolute;
@@ -1237,7 +1244,7 @@ input, textarea, select, [contenteditable="true"] {
 
 /* Print */
 @media print {
-  .scroll-read-line, .topbar, .music-strip, .tab-nav, .reader-toolbar, .ar-voice-bar, .reader-sidebar, .reader-nav-footer, .ar-speak-btn, .app-footer { display: none !important; }
+  .scroll-read-line, .topbar, .music-strip, .tab-nav, .reader-toolbar, .ar-voice-bar, .reader-sidebar, .reader-nav-footer, .ar-speak-btn, .app-footer, body::before { display: none !important; }
   .hero-bento { display: none !important; }
   .reader-layout { grid-template-columns: 1fr !important; }
   .reader-article { border: none !important; box-shadow: none !important; padding: 0 !important; }
