@@ -21,7 +21,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=25_richcontrast" />
+  <link rel="stylesheet" href="./styles.css?v=26_quiz5jenis" />
 </head>
 <body data-theme="light">
   <!-- Live Scroll Reading Progress Line -->
@@ -57,6 +57,7 @@
     <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
     <symbol id="i-arrow-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
     <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
   </svg>
 
   <!-- Unified App Topbar -->
@@ -157,7 +158,7 @@
           <span class="stat-pill">9 Poster Infografik</span>
           <span class="stat-pill">33 Mutiara</span>
           <span class="stat-pill">36 Glosari</span>
-          <span class="stat-pill">20 Kuiz</span>
+          <span class="stat-pill">60 Kuiz · 5 Jenis</span>
         </div>
       </div>
 
@@ -174,7 +175,7 @@
       <button class="tab-btn" data-tab="quotes" role="tab" aria-selected="false"><svg class="ic"><use href="#i-quote"/></svg> 33 Mutiara Kata</button>
       <button class="tab-btn" data-tab="glossary" role="tab" aria-selected="false"><svg class="ic"><use href="#i-glossary"/></svg> 36 Glosari</button>
       <button class="tab-btn" data-tab="ufpbi" role="tab" aria-selected="false"><svg class="ic"><use href="#i-landmark"/></svg> Ummah Fadhilah &amp; PBI</button>
-      <button class="tab-btn" data-tab="quiz" role="tab" aria-selected="false"><svg class="ic"><use href="#i-target"/></svg> Kuiz (20)</button>
+      <button class="tab-btn" id="tabBtn-quiz" data-tab="quiz" role="tab" aria-selected="false" aria-controls="tab-quiz"><svg class="ic"><use href="#i-target"/></svg> Kuiz (60)</button>
       <button class="tab-btn" data-tab="footnotes" role="tab" aria-selected="false"><svg class="ic"><use href="#i-file"/></svg> Nota Kaki &amp; Dokumen</button>
     </div>
   </nav>
@@ -370,14 +371,17 @@
     <section id="tab-quiz" class="tab-panel" role="tabpanel">
       <div class="panel-header">
         <div>
-          <h2>Kuiz Kefahaman Dwirisalah (20 Soalan Objektif)</h2>
-          <p class="panel-desc">Uji penguasaan anda tentang dalil al-Quran, 31 hadis, pandangan 6 mazhab fuqaha, etika rahmat perang, kepimpinan syura, dan wasatiah dalam tindakan dan berfatwa.</p>
+          <h2>Kuiz Kefahaman Dwirisalah (60 Soalan · 5 Jenis)</h2>
+          <p class="panel-desc">Lengkapkan ke semua soalan bagi setiap bahagian (MCQ Tunggal, Multi Jawapan, Padanan A–B, Betul/Salah &amp; Isi Tempat Kosong) untuk membuka kunci Skema Jawapan.</p>
         </div>
         <div class="quiz-score-box">
-          <span id="quizScoreText" class="quiz-score-pill">Skor: 0 / 20</span>
-          <button id="quizResetBtn" class="ctrl-btn" type="button">Ulang Kuiz</button>
+          <span id="quizScoreText" class="quiz-score-pill">Keseluruhan: 0 / 60 (0%)</span>
+          <button id="quizSchemaToggleBtn" class="ctrl-btn" type="button" aria-pressed="false">Skema Jawapan</button>
+          <button id="quizResetBtn" class="ctrl-btn" type="button">Ulang Semua</button>
         </div>
       </div>
+      <div id="quizDashboard" class="quiz-dashboard" aria-label="Papan Skor &amp; Peratusan Mengikut Risalah dan Bahagian"></div>
+      <div id="quizActiveMeta"></div>
       <div id="quizContainer" class="quiz-container"></div>
       <footer class="panel-footer-nav">
         <button type="button" class="ctrl-btn panel-home-btn" data-home-frontpage="true" title="Kembali ke Paparan Utama &amp; Pengenalan" aria-label="Kembali ke Paparan Utama (Home)"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg> Home</button>
@@ -489,12 +493,20 @@
     </div>
   </dialog>
 
+  <dialog id="quizLockModal" class="native-dialog" closedby="any" aria-labelledby="quizLockModalTitle">
+    <div class="modal-head">
+      <h1 id="quizLockModalTitle" class="dialog-h1"><svg class="ic"><use href="#i-lock"/></svg> Skema Jawapan Masih Dikunci</h1>
+      <button class="modal-close" id="closeQuizLockModal" type="button" aria-label="Tutup"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal-body" id="quizLockModalBody"></div>
+  </dialog>
+
   <div id="toastNotice" class="toast-notice" role="status" aria-live="polite">
     <span id="toastIcon" aria-hidden="true">ℹ️</span>
     <span id="toastMsg">Kandungan dilindungi. Sila baca secara terus dalam aplikasi 📖</span>
   </div>
 
-  <script src="./data.js"></script>
-  <script src="./app.js"></script>
+  <script src="./data.js?v=26_quiz5jenis"></script>
+  <script src="./app.js?v=26_quiz5jenis"></script>
 </body>
 </html>
