@@ -205,6 +205,34 @@
     updateScrollReadLine();
   }
 
+  function getStickyHeaderOffset() {
+    const tb = $('.topbar');
+    const h = tb ? Math.ceil(tb.getBoundingClientRect().height) : 64;
+    return h + 12;
+  }
+
+  function scrollToElementTop(el, behavior = 'smooth') {
+    if (!el) return;
+    const targetY = Math.max(0, window.scrollY + el.getBoundingClientRect().top - getStickyHeaderOffset());
+    const resolvedBehavior = Math.abs(targetY - window.scrollY) > 2200 ? 'instant' : behavior;
+    window.scrollTo({ top: targetY, behavior: resolvedBehavior });
+  }
+
+  function scrollToActiveSubtopic(behavior = 'smooth') {
+    const st = DATA.chapters[state.chIdx]?.subtopics[state.stIdx];
+    const subCard = st ? $(`.subtopic-card[data-sub-id="${st.id}"]`, $('#readerContent')) : null;
+    const target = (state.viewScope === 'chapter' && subCard) ? subCard : ($('#readerArticle') || subCard);
+    if (target) scrollToElementTop(target, behavior);
+  }
+
+  function goHomeToFrontpage() {
+    if (state.focusMode) toggleFocusMode(false);
+    if (state.heroCompact) applyHeroCompact(false);
+    if (state.activeTab !== 'reader') switchTab('reader');
+    const resolvedBehavior = window.scrollY > 2200 ? 'instant' : 'smooth';
+    window.scrollTo({ top: 0, behavior: resolvedBehavior });
+  }
+
   function jumpToSubtopic(chIdx, stIdx) {
     const ch = DATA.chapters[chIdx];
     if (!ch || !ch.subtopics[stIdx]) return;
@@ -218,9 +246,10 @@
     localStorage.setItem(STORAGE_KEYS.lastPos, JSON.stringify({ chIdx, stIdx }));
     switchTab('reader');
     renderSidebar();
+    $('#sidebarTree')?.querySelector('.sidebar-sub-btn.active')?.scrollIntoView({ block: 'nearest' });
     renderReader();
     closeMobileSidebar();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToActiveSubtopic('smooth');
   }
 
   /* ================== READER & SIDEBAR ================== */
@@ -1361,6 +1390,8 @@
     $('#printBtn').addEventListener('click', () => window.print());
     $('#focusModeBtn').addEventListener('click', () => toggleFocusMode());
     $('#toggleHeroCompactBtn').addEventListener('click', () => applyHeroCompact(!state.heroCompact));
+    $('#footerHomeBtn')?.addEventListener('click', goHomeToFrontpage);
+    $$('[data-home-frontpage]').forEach(btn => btn.addEventListener('click', goHomeToFrontpage));
 
     $$('[data-quick-risalah]').forEach(btn => {
       btn.addEventListener('click', () => {
