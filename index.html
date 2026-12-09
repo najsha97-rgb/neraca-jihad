@@ -133,11 +133,12 @@
   <section class="hero" id="heroMasthead">
     <div class="hero-photo-bg" aria-hidden="true"></div>
     <div class="hero-geo-bg" aria-hidden="true"></div>
-    <div class="hero-inner hero-grid">
+    <div class="hero-inner">
       <div class="hero-main">
         <div class="hero-badge-row">
           <span class="hero-badge"><svg class="ic ic-sm"><use href="#i-scale"/></svg> Edisi Sempurna Dwibahasa · Arab Bertasykil Penuh &amp; Melayu</span>
           <span class="hero-credit">Suntingan &amp; susunan web-WPA oleh: <strong>@Nagieb.SY</strong></span>
+          <button id="toggleHeroCompactBtn" class="bento-collapse-btn" type="button" title="Lipat / Buka Bahagian Pengenalan">Tutup Pengenalan</button>
         </div>
         <h1 class="hero-title">Neraca-Neraca Jihad</h1>
         <p class="hero-ar" dir="rtl" lang="ar">رِسَالَةُ الجِهَادِ (الإِمَامُ حَسَنُ البَنَّا) وَالمَوَازِينُ الجِهَادِيَّةُ (الشَّيْخُ مُحَمَّدٌ أَحْمَدُ الرَّاشِدُ)</p>
@@ -154,36 +155,7 @@
         </div>
       </div>
 
-      <!-- Quick-Resume & Dual Launch Bento Panel -->
-      <aside class="hero-bento" aria-label="Ringkasan Sesi Bacaan">
-        <div class="bento-head">
-          <span class="bento-label">Panel Kemajuan &amp; Akses Pantas</span>
-          <button id="toggleHeroCompactBtn" class="bento-collapse-btn" type="button" title="Lipat / Buka Bahagian Pengenalan">Tutup Pengenalan</button>
-        </div>
 
-        <div class="bento-resume-box">
-          <div class="bento-resume-meta">Fasal Aktif Terkini</div>
-          <div id="heroActiveTitle" class="bento-resume-title">1.1 Jihad Itu Fardu ke Atas Setiap Muslim</div>
-          <div class="hero-progress-meta">
-            <span>Kemajuan Bacaan</span>
-            <strong id="progressText">0 / 31 Fasal (0%)</strong>
-          </div>
-          <div class="progress-track">
-            <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
-          </div>
-        </div>
-
-        <div class="bento-launchers">
-          <button type="button" class="bento-launch-btn" data-quick-risalah="risalah1">
-            <span class="bl-tag r1">Risalah I · al-Banna</span>
-            <span class="bl-sub">8 Fasal Asas &amp; Hukum</span>
-          </button>
-          <button type="button" class="bento-launch-btn" data-quick-risalah="risalah2">
-            <span class="bl-tag r2">Risalah II · al-Rasyid</span>
-            <span class="bl-sub">23 Fasal Neraca &amp; Wasatiah</span>
-          </button>
-        </div>
-      </aside>
     </div>
   </section>
 
@@ -205,32 +177,45 @@
   <main class="main-container">
     <!-- TAB 1: READER -->
     <section id="tab-reader" class="tab-panel active" role="tabpanel">
-      <!-- Dual-Risalah Switcher + Controls -->
+      <!-- Dual-Risalah Switcher + Controls + Reading Progress Slot -->
       <div class="reader-toolbar">
-        <div class="risalah-switcher" id="risalahSwitcher" role="group" aria-label="Penapis Risalah">
-          <button class="ris-btn active" data-risalah="all" type="button">Semua (31 Fasal)</button>
-          <button class="ris-btn" data-risalah="risalah1" type="button"><span class="dot-ind r1"></span>Risalah I · al-Banna (8)</button>
-          <button class="ris-btn" data-risalah="risalah2" type="button"><span class="dot-ind r2"></span>Risalah II · al-Rasyid (23)</button>
+        <div class="toolbar-left">
+          <div class="risalah-switcher" id="risalahSwitcher" role="group" aria-label="Penapis Risalah">
+            <button class="ris-btn active" data-risalah="all" type="button">Semua (31 Fasal)</button>
+            <button class="ris-btn" data-risalah="risalah1" type="button"><span class="dot-ind r1"></span>Risalah I · al-Banna (8)</button>
+            <button class="ris-btn" data-risalah="risalah2" type="button"><span class="dot-ind r2"></span>Risalah II · al-Rasyid (23)</button>
+          </div>
+
+          <div class="reader-controls">
+            <button id="toggleSidebarBtn" class="ctrl-btn mobile-only" type="button"><svg class="ic"><use href="#i-menu"/></svg> Senarai Fasal</button>
+
+            <div class="seg-group" id="viewScopeToggle" role="group" aria-label="Mod Paparan Fasal">
+              <button class="seg-btn active" data-scope="single" type="button">Satu Subtajuk</button>
+              <button class="seg-btn" data-scope="chapter" type="button">Penuh Bahagian</button>
+            </div>
+
+            <div class="seg-group" id="langModeToggle" role="group" aria-label="Mod Bahasa">
+              <button class="seg-btn active" data-lang="parallel" type="button">Selari</button>
+              <button class="seg-btn" data-lang="arabic" type="button">Arab</button>
+              <button class="seg-btn" data-lang="malay" type="button">Melayu</button>
+            </div>
+
+            <button id="tashkilBtn" class="ctrl-btn active" type="button" title="Togol Tasykil (Baris Arab)">Tasykil: HIDUP</button>
+            <button id="ttsChapterBtn" class="ctrl-btn tts-main-btn" type="button" title="Dengar Bacaan Teks Arab">
+              <svg class="ic"><use href="#i-volume"/></svg> Dengar Arab
+            </button>
+          </div>
         </div>
 
-        <div class="reader-controls">
-          <button id="toggleSidebarBtn" class="ctrl-btn mobile-only" type="button"><svg class="ic"><use href="#i-menu"/></svg> Senarai Fasal</button>
-
-          <div class="seg-group" id="viewScopeToggle" role="group" aria-label="Mod Paparan Fasal">
-            <button class="seg-btn active" data-scope="single" type="button">Satu Subtajuk</button>
-            <button class="seg-btn" data-scope="chapter" type="button">Penuh Bahagian</button>
+        <div class="toolbar-progress" aria-label="Penanda Kemajuan Bacaan">
+          <div class="tp-top-row">
+            <span class="bento-resume-meta">Penanda Bacaan · Fasal Aktif</span>
+            <strong id="progressText" class="tp-progress-pill">0 / 31 Fasal (0%)</strong>
           </div>
-
-          <div class="seg-group" id="langModeToggle" role="group" aria-label="Mod Bahasa">
-            <button class="seg-btn active" data-lang="parallel" type="button">Selari</button>
-            <button class="seg-btn" data-lang="arabic" type="button">Arab</button>
-            <button class="seg-btn" data-lang="malay" type="button">Melayu</button>
+          <div id="heroActiveTitle" class="bento-resume-title tp-title">1.1 Jihad Itu Fardu ke Atas Setiap Muslim</div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
           </div>
-
-          <button id="tashkilBtn" class="ctrl-btn active" type="button" title="Togol Tasykil (Baris Arab)">Tasykil: HIDUP</button>
-          <button id="ttsChapterBtn" class="ctrl-btn tts-main-btn" type="button" title="Dengar Bacaan Teks Arab">
-            <svg class="ic"><use href="#i-volume"/></svg> Dengar Arab
-          </button>
         </div>
       </div>
 

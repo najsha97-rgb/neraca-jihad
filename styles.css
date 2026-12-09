@@ -323,12 +323,7 @@ body[data-theme="dark"] .hero-photo-bg {
   background-size: 32px 32px;
 }
 .hero-inner { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; }
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 1.5rem;
-  align-items: center;
-}
+.hero-main { max-width: 780px; }
 .hero-badge-row {
   display: flex;
   flex-wrap: wrap;
@@ -399,14 +394,15 @@ body[data-theme="dark"] .hero-photo-bg {
 .bento-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
 .bento-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); }
 .bento-collapse-btn {
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--gold-bright) 40%, var(--border));
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   color: var(--text-muted);
   border-radius: 999px;
-  padding: 0.18rem 0.62rem;
-  font-size: 0.73rem;
+  padding: 0.24rem 0.72rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
+  backdrop-filter: blur(8px);
 }
 .bento-collapse-btn:hover { border-color: var(--primary); color: var(--primary); }
 .bento-resume-box {
@@ -442,16 +438,24 @@ body[data-theme="dark"] .hero-photo-bg {
 
 /* Compact Collapsed Masthead State */
 .hero.is-compact { padding: 0.55rem 1.25rem; }
-.hero.is-compact .hero-grid { grid-template-columns: 1fr auto; gap: 0.75rem; }
-.hero.is-compact .hero-badge-row,
+.hero.is-compact .hero-main {
+  max-width: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.hero.is-compact .hero-badge-row {
+  order: 2;
+  margin-bottom: 0;
+}
+.hero.is-compact .hero-badge,
+.hero.is-compact .hero-credit,
 .hero.is-compact .hero-ar,
 .hero.is-compact .hero-subtitle,
-.hero.is-compact .hero-stats,
-.hero.is-compact .bento-resume-box,
-.hero.is-compact .bento-launchers,
-.hero.is-compact .bento-label { display: none; }
-.hero.is-compact .hero-title { font-size: 1.2rem; }
-.hero.is-compact .hero-bento { background: transparent; border: none; padding: 0; box-shadow: none; }
+.hero.is-compact .hero-stats { display: none; }
+.hero.is-compact .hero-title { font-size: 1.2rem; order: 1; }
 
 /* Focus / Zen Reading Mode */
 body.focus-mode .hero,
@@ -506,7 +510,7 @@ body[data-theme="dark"] .tab-btn.active { color: #07140f; }
 .tab-panel.active { display: block; animation: panelEnter 0.22s ease; }
 @keyframes panelEnter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-/* Reader Toolbar & Dual-Risalah Switcher */
+/* Reader Toolbar & Dual-Risalah Switcher + Penanda Bacaan Slot */
 .reader-toolbar {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -515,10 +519,44 @@ body[data-theme="dark"] .tab-btn.active { color: #07140f; }
   margin-bottom: 0.68rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.7rem;
+  gap: 0.75rem 1.15rem;
   justify-content: space-between;
   align-items: center;
   box-shadow: var(--shadow-sm);
+}
+.toolbar-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+  flex: 1 1 580px;
+  min-width: 0;
+}
+.toolbar-progress {
+  flex: 0 1 420px;
+  min-width: 280px;
+  background: color-mix(in srgb, var(--surface-alt) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold-bright) 34%, var(--border));
+  border-radius: 11px;
+  padding: 0.58rem 0.85rem;
+}
+.tp-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tp-progress-pill {
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.tp-title {
+  margin: 0.16rem 0 0.45rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .risalah-switcher { display: flex; flex-wrap: wrap; gap: 0.38rem; }
 .ris-btn {
@@ -1167,6 +1205,7 @@ dialog::backdrop {
 /* Responsive & Mobile Touch Targets */
 @media (max-width: 1024px) {
   .hero-grid { grid-template-columns: 1fr; }
+  .toolbar-progress { flex: 1 1 100%; min-width: 0; }
 }
 
 @media (max-width: 920px) {

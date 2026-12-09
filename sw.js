@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neraca-jihad-v19';
+const CACHE_NAME = 'neraca-jihad-v21';
 const CORE_ASSETS = [
   './',
   './index.html',
