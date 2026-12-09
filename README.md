@@ -5,7 +5,7 @@ Aplikasi Web Progresif (PWA) Dwibahasa Arab-Melayu menghimpunkan dua karya agung
 1. **Risalah I:** *Risālah al-Jihād* (`رِسَالَةُ الجِهَادِ`) — **Imam Hasan al-Banna** *rahimahullah* (8 Fasal)
 2. **Risalah II:** *Al-Mawāzīn al-Jihādiyyah* (`المَوَازِينُ الجِهَادِيَّةُ`) — **Syeikh Muhammad Ahmad al-Rasyid** *rahimahullah* (23 Fasal)
 
-> **Suntingan dan susunan web-WPA oleh:** `@Nagieb.SY`
+> **Suntingan dan susunan web-PWA oleh:** `@Nagieb.SY`
 
 ## Ciri-Ciri Utama Web-PWA
 - **Dual-Risalah Switcher** (*Semua / Risalah I · al-Banna / Risalah II · al-Rasyid*) dengan 31 fasal tersusun kemas.

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neraca-jihad-v26-quiz5jenis';
+const CACHE_NAME = 'neraca-jihad-v26-quiz5jenis-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
