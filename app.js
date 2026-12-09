@@ -1072,9 +1072,24 @@
     $$('.block-row.speaking-active').forEach(el => el.classList.remove('speaking-active'));
   }
 
-  /* ================== ORIGINAL MUSIC BOX: "GEMA DAMAI YANG HILANG" ================== */
+  /* ================== MUSIC PLAYER: FETIH 1453 SOUNDTRACK + GEMA DAMAI SYNTH ================== */
+  const MUSIC_TRACKS = {
+    fetih: {
+      type: 'audio',
+      src: './audio/fetih-1453-soundtrack.mp3',
+      title: 'Soundtrack: Fetih 1453 · Sultan Muhammad Al-Fateh',
+      sub: 'Can Atilla (Penuh 4m 46s · Luar Talian) · Mengiringi telaah fiqh al-jihād & raḥmah',
+    },
+    damai: {
+      type: 'synth',
+      title: 'Alunan Music Box: Gema «Damai Yang Hilang» (Gubahan Asli)',
+      sub: 'Nada D Minor → F Major (66 BPM) · Menenangkan jiwa tatkala menelaah fiqh al-jihād & raḥmah',
+    },
+  };
+
   const musicBox = {
     ctx: null,
+    audioEl: null,
     masterGain: null,
     duckGain: null,
     dryGain: null,
@@ -1083,6 +1098,7 @@
     timerId: null,
     nextBeatTime: 0,
     curStep: 0, // 8th-note steps (0..127 across 16 bars of 4/4)
+    trackId: localStorage.getItem('neraca_music_track_v1') === 'damai' ? 'damai' : 'fetih',
     volume: parseFloat(localStorage.getItem('neraca_music_vol_v1') || '0.45'),
   };
 
@@ -1245,7 +1261,15 @@
     }
   }
 
+  function getEffectiveAudioVolume() {
+    const base = Math.max(0, Math.min(1, musicBox.volume));
+    return state.ttsActive ? base * 0.16 : base;
+  }
+
   function setMusicDuck(ducked) {
+    if (musicBox.audioEl) {
+      musicBox.audioEl.volume = Math.max(0, Math.min(1, musicBox.volume * (ducked ? 0.16 : 1.0)));
+    }
     if (!musicBox.ctx || !musicBox.duckGain) return;
     const now = musicBox.ctx.currentTime;
     musicBox.duckGain.gain.cancelScheduledValues(now);
@@ -1254,9 +1278,16 @@
   }
 
   function syncMusicUI() {
+    const track = MUSIC_TRACKS[musicBox.trackId] || MUSIC_TRACKS.fetih;
     const btn = $('#musicBoxBtn');
     const ppBtn = $('#musicPlayPauseBtn');
     const strip = $('#musicBoxStrip');
+    const titleEl = $('#musicTrackTitle');
+    const subEl = $('#musicTrackSub');
+    const selEl = $('#musicTrackSelect');
+    if (titleEl) titleEl.textContent = track.title;
+    if (subEl) subEl.textContent = track.sub;
+    if (selEl && selEl.value !== musicBox.trackId) selEl.value = musicBox.trackId;
     if (btn) btn.classList.toggle('is-playing', musicBox.playing);
     if (ppBtn) {
       ppBtn.innerHTML = musicBox.playing
@@ -1267,13 +1298,37 @@
   }
 
   function startMusicBox() {
+    const track = MUSIC_TRACKS[musicBox.trackId] || MUSIC_TRACKS.fetih;
+    if (musicBox.timerId) {
+      clearInterval(musicBox.timerId);
+      musicBox.timerId = null;
+    }
+    if (track.type === 'audio') {
+      if (!musicBox.audioEl) {
+        musicBox.audioEl = new Audio(track.src);
+        musicBox.audioEl.loop = true;
+        musicBox.audioEl.preload = 'auto';
+      }
+      musicBox.audioEl.volume = getEffectiveAudioVolume();
+      musicBox.playing = true;
+      syncMusicUI();
+      const playPromise = musicBox.audioEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch((err) => {
+          if (err && err.name === 'AbortError') return;
+          musicBox.playing = false;
+          syncMusicUI();
+        });
+      }
+      return;
+    }
+
+    if (musicBox.audioEl) musicBox.audioEl.pause();
     const ctx = ensureMusicGraph();
     if (!ctx) return;
     if (ctx.state === 'suspended') ctx.resume();
-    if (musicBox.playing) return;
     musicBox.playing = true;
     musicBox.nextBeatTime = ctx.currentTime + 0.08;
-    if (musicBox.timerId) clearInterval(musicBox.timerId);
     musicBox.timerId = setInterval(scheduleMusicSteps, 100);
     scheduleMusicSteps();
     syncMusicUI();
@@ -1281,6 +1336,9 @@
 
   function pauseMusicBox(hideStrip = false) {
     musicBox.playing = false;
+    if (musicBox.audioEl) {
+      musicBox.audioEl.pause();
+    }
     if (musicBox.timerId) {
       clearInterval(musicBox.timerId);
       musicBox.timerId = null;
@@ -1375,16 +1433,32 @@
       else startMusicBox();
     });
     $('#musicCloseBtn').addEventListener('click', () => pauseMusicBox(true));
+    if ($('#musicTrackSelect')) {
+      $('#musicTrackSelect').value = musicBox.trackId;
+      $('#musicTrackSelect').addEventListener('change', (e) => {
+        musicBox.trackId = e.target.value === 'damai' ? 'damai' : 'fetih';
+        localStorage.setItem('neraca_music_track_v1', musicBox.trackId);
+        if (musicBox.playing) {
+          startMusicBox();
+        } else {
+          syncMusicUI();
+        }
+      });
+    }
     if ($('#musicVolSlider')) {
       $('#musicVolSlider').value = String(musicBox.volume);
       $('#musicVolSlider').addEventListener('input', (e) => {
         musicBox.volume = parseFloat(e.target.value);
         localStorage.setItem('neraca_music_vol_v1', String(musicBox.volume));
+        if (musicBox.audioEl) {
+          musicBox.audioEl.volume = getEffectiveAudioVolume();
+        }
         if (musicBox.masterGain && musicBox.ctx) {
           musicBox.masterGain.gain.setTargetAtTime(musicBox.volume * 0.55, musicBox.ctx.currentTime, 0.06);
         }
       });
     }
+    syncMusicUI();
     $('#fontDecBtn').addEventListener('click', () => applyFontSize(state.readerFontPx - 1));
     $('#fontIncBtn').addEventListener('click', () => applyFontSize(state.readerFontPx + 1));
     $('#printBtn').addEventListener('click', () => window.print());

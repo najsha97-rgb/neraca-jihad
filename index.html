@@ -71,9 +71,9 @@
       </div>
 
       <div class="topbar-actions">
-        <button id="musicBoxBtn" class="btn-icon music-trigger" type="button" title="Mainkan Alunan Music Box Damai (Gubahan Asli)" aria-label="Mainkan Alunan Music Box Damai">
+        <button id="musicBoxBtn" class="btn-icon music-trigger" type="button" title="Mainkan Alunan Latar: Fetih 1453 &amp; Gema Damai" aria-label="Mainkan Alunan Latar">
           <svg class="ic"><use href="#i-music"/></svg>
-          <span class="hide-sm">Alunan Damai</span>
+          <span class="hide-sm">Alunan Latar</span>
         </button>
         <button id="openSearchBtn" class="btn-icon search-trigger" type="button" title="Carian Dwibahasa (Ctrl+K)" aria-label="Buka Carian Dwibahasa">
           <svg class="ic"><use href="#i-search"/></svg>
@@ -105,17 +105,21 @@
     </div>
   </header>
 
-  <!-- Ambient Music Box Control Strip (Serambi Ketenteraman) -->
-  <div id="musicBoxStrip" class="music-strip hidden" role="region" aria-label="Pemain Alunan Music Box Damai">
+  <!-- Ambient Music Control Strip (Serambi Ketenteraman) -->
+  <div id="musicBoxStrip" class="music-strip hidden" role="region" aria-label="Pemain Alunan Latar Neraca Jihad">
     <div class="music-strip-inner">
       <div class="music-meta">
         <span class="music-dot" aria-hidden="true"></span>
         <div>
-          <strong class="music-title">Alunan Music Box: Gema «Damai Yang Hilang» (Gubahan Asli)</strong>
-          <span class="music-sub">Nada D Minor → F Major (66 BPM) · Menenangkan jiwa tatkala menelaah fiqh al-jihād &amp; raḥmah</span>
+          <strong id="musicTrackTitle" class="music-title">Soundtrack: Fetih 1453 · Sultan Muhammad Al-Fateh</strong>
+          <span id="musicTrackSub" class="music-sub">Can Atilla (Penuh 4m 46s · Luar Talian) · Mengiringi telaah fiqh al-jihād &amp; raḥmah</span>
         </div>
       </div>
       <div class="music-controls">
+        <select id="musicTrackSelect" class="voice-select" aria-label="Pilih Trek Alunan Latar">
+          <option value="fetih">1. Fetih 1453 · Sultan Al-Fateh (Soundtrack)</option>
+          <option value="damai">2. Gema Damai Yang Hilang (Sintesis)</option>
+        </select>
         <button id="musicPlayPauseBtn" class="ctrl-btn primary" type="button">
           <svg class="ic"><use href="#i-pause"/></svg> Jeda
         </button>

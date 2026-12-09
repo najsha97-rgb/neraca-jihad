@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neraca-jihad-v22';
+const CACHE_NAME = 'neraca-jihad-v23';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -24,6 +24,7 @@ const CORE_ASSETS = [
   './fonts/amiri-arabic-700.woff2',
   './fonts/amiri-latin-400.woff2',
   './fonts/amiri-latin-700.woff2',
+  './audio/fetih-1453-soundtrack.mp3',
 ];
 
 self.addEventListener('install', event => {
