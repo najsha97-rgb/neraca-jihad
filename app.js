@@ -1085,11 +1085,18 @@
       title: 'Alunan Music Box: Gema «Damai Yang Hilang» (Gubahan Asli)',
       sub: 'Nada D Minor → F Major (66 BPM) · Menenangkan jiwa tatkala menelaah fiqh al-jihād & raḥmah',
     },
+    baqarah: {
+      type: 'audio',
+      src: './audio/surah-al-baqarah-25m.mp3',
+      title: 'Bacaan Al-Qur’an: Surah al-Baqarah (25 Minit)',
+      sub: 'Syeikh Mishary Rashid al-Afasy (00:00–25:00 · Luar Talian) · Penenang jiwa & tadabbur haraki',
+    },
   };
 
   const musicBox = {
     ctx: null,
     audioEl: null,
+    audioSrc: '',
     masterGain: null,
     duckGain: null,
     dryGain: null,
@@ -1098,7 +1105,7 @@
     timerId: null,
     nextBeatTime: 0,
     curStep: 0, // 8th-note steps (0..127 across 16 bars of 4/4)
-    trackId: localStorage.getItem('neraca_music_track_v1') === 'damai' ? 'damai' : 'fetih',
+    trackId: MUSIC_TRACKS[localStorage.getItem('neraca_music_track_v1')] ? localStorage.getItem('neraca_music_track_v1') : 'fetih',
     volume: parseFloat(localStorage.getItem('neraca_music_vol_v1') || '0.45'),
   };
 
@@ -1305,17 +1312,24 @@
     }
     if (track.type === 'audio') {
       if (!musicBox.audioEl) {
-        musicBox.audioEl = new Audio(track.src);
+        musicBox.audioEl = new Audio();
         musicBox.audioEl.loop = true;
-        musicBox.audioEl.preload = 'auto';
+        musicBox.audioEl.preload = 'none';
+      }
+      if (musicBox.audioSrc !== track.src) {
+        musicBox.audioEl.pause();
+        musicBox.audioEl.src = track.src;
+        musicBox.audioSrc = track.src;
       }
       musicBox.audioEl.volume = getEffectiveAudioVolume();
       musicBox.playing = true;
       syncMusicUI();
+      const targetSrc = track.src;
       const playPromise = musicBox.audioEl.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch((err) => {
           if (err && err.name === 'AbortError') return;
+          if (musicBox.audioSrc !== targetSrc) return;
           musicBox.playing = false;
           syncMusicUI();
         });
@@ -1436,7 +1450,7 @@
     if ($('#musicTrackSelect')) {
       $('#musicTrackSelect').value = musicBox.trackId;
       $('#musicTrackSelect').addEventListener('change', (e) => {
-        musicBox.trackId = e.target.value === 'damai' ? 'damai' : 'fetih';
+        musicBox.trackId = MUSIC_TRACKS[e.target.value] ? e.target.value : 'fetih';
         localStorage.setItem('neraca_music_track_v1', musicBox.trackId);
         if (musicBox.playing) {
           startMusicBox();
