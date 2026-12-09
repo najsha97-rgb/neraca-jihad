@@ -37,16 +37,16 @@
   --surface: #ffffff;
   --surface-alt: #f0f4f1;
   --surface-elevated: #fbfaf6;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --primary: #065f46;
-  --primary-dark: #033b2c;
+  --text: #020c08;
+  --text-muted: #0b2b1e;
+  --primary: #023324;
+  --primary-dark: #012419;
   --primary-soft: #ecfdf5;
-  --gold: #b45309;
-  --gold-bright: #d97706;
+  --gold: #4a1c04;
+  --gold-bright: #78350f;
   --gold-soft: #fffbeb;
-  --border: #d5e0da;
-  --border-strong: #b6c9bf;
+  --border: #c5d6cd;
+  --border-strong: #9fb8ac;
   --quran-bg: linear-gradient(135deg, rgba(6, 95, 70, 0.08) 0%, rgba(217, 119, 6, 0.08) 100%);
   --quran-border: #059669;
   --shadow-sm: 0 2px 8px rgba(4, 47, 36, 0.05);
@@ -66,35 +66,43 @@ body[data-theme="sepia"] {
   --surface: #faf4e6;
   --surface-alt: #eee3ca;
   --surface-elevated: #fdf9f0;
-  --text: #2a2013;
-  --text-muted: #66553e;
-  --primary: #0d543d;
+  --text: #1c1206;
+  --text-muted: #3f280e;
+  --primary: #023324;
   --primary-soft: #e6efe5;
-  --gold: #9a4508;
+  --gold: #4a1c04;
   --gold-soft: #f5e9ce;
-  --border: #dbcaa9;
-  --border-strong: #c8b288;
+  --border: #d0bd99;
+  --border-strong: #b49d76;
   --quran-bg: linear-gradient(135deg, rgba(13, 84, 61, 0.09) 0%, rgba(154, 69, 8, 0.09) 100%);
   --scrollbar-thumb: #b49d76;
   --scrollbar-track: #e9dec4;
 }
 
+html:has(body[data-theme="sepia"]) {
+  background: #f2e9d5;
+}
+
+html:has(body[data-theme="dark"]) {
+  background: #040d0a;
+}
+
 body[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #08100d;
-  --surface: #0f1b17;
-  --surface-alt: #162620;
-  --surface-elevated: #14221d;
-  --text: #e6efea;
-  --text-muted: #9eb3a8;
-  --primary: #34d399;
-  --primary-dark: #10b981;
-  --primary-soft: #102d23;
-  --gold: #fbbf24;
-  --gold-bright: #f59e0b;
-  --gold-soft: #27200d;
-  --border: #21372f;
-  --border-strong: #2e4c41;
+  --bg: #040d0a;
+  --surface: #091813;
+  --surface-alt: #0f241d;
+  --surface-elevated: #0d1f19;
+  --text: #ffffff;
+  --text-muted: #d1fae5;
+  --primary: #6ee7b7;
+  --primary-dark: #34d399;
+  --primary-soft: #0f2d23;
+  --gold: #fef08a;
+  --gold-bright: #fde047;
+  --gold-soft: #261e0c;
+  --border: #213c33;
+  --border-strong: #2e5447;
   --quran-bg: linear-gradient(135deg, rgba(52, 211, 153, 0.14) 0%, rgba(251, 191, 36, 0.11) 100%);
   --quran-border: #34d399;
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
@@ -115,7 +123,7 @@ body {
   position: relative;
   isolation: isolate;
   margin: 0;
-  background: transparent;
+  background: var(--bg);
   color: var(--text);
   font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   line-height: 1.68;
@@ -304,7 +312,7 @@ body[data-theme="dark"] .badge-pill { color: #07140f; }
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--surface) 84%, transparent) 0%, color-mix(in srgb, var(--surface) 58%, transparent) 54%, color-mix(in srgb, var(--surface) 18%, transparent) 100%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--surface) 92%, transparent) 0%, color-mix(in srgb, var(--surface) 78%, transparent) 54%, color-mix(in srgb, var(--surface) 48%, transparent) 100%);
   pointer-events: none;
 }
 body[data-theme="dark"] .hero-photo-bg {
@@ -637,6 +645,7 @@ body[data-theme="dark"] .seg-btn.active { color: #07140f; }
   cursor: pointer;
 }
 .speed-btn.active { background: var(--gold); color: #fff; border-color: var(--gold); }
+body[data-theme="dark"] .speed-btn.active { background: var(--gold); color: #020c08; border-color: var(--gold); }
 .tts-status { font-size: 0.81rem; color: var(--text-muted); font-weight: 500; }
 
 /* Reader Layout */
