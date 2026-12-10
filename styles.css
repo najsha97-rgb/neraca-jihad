@@ -1826,6 +1826,26 @@ input, textarea, select, [contenteditable="true"] {
   .toast-notice { white-space: normal; }
 }
 
+/* Transliterasi Modal */
+.modal-close-footer-btn { min-inline-size: 108px; justify-content: center; font-weight: 700; }
+.modal-body-with-foot { padding-bottom: 1rem; }
+.modal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.78rem 1.2rem; border-top: 1px solid var(--border); background: var(--surface-alt); }
+.modal-foot-note { font-size: 0.8rem; color: var(--text-muted); }
+.translit-intro { padding: 0.85rem 1rem; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface-alt); margin-bottom: 1rem; }
+.translit-intro h2 { margin: 0 0 0.32rem; font-size: 1rem; color: var(--primary); }
+.translit-intro p { margin: 0; font-size: 0.89rem; line-height: 1.62; color: var(--text); }
+.translit-section { margin-bottom: 1.05rem; }
+.translit-section-title { margin: 0 0 0.5rem; font-size: 0.94rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 0.4rem; }
+.translit-table-wrap { overflow-x: auto; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-elevated); }
+.translit-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: start; color: var(--text); }
+.translit-table th, .translit-table td { padding: 0.48rem 0.68rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.translit-table thead th { background: var(--surface-alt); color: var(--primary); font-weight: 700; font-size: 0.8rem; }
+.translit-table tbody tr:last-child td { border-bottom: none; }
+.translit-ar-glyph { font-family: 'Amiri', 'Traditional Arabic', serif; font-size: 1.18rem; font-weight: 700; color: var(--primary); }
+.translit-rumi-code { display: inline-block; padding: 0.1rem 0.42rem; border-radius: 6px; background: var(--gold-soft); color: var(--gold); font-weight: 700; font-family: Georgia, serif; }
+.translit-rules-list { margin: 0; padding-inline-start: 1.2rem; display: grid; gap: 0.42rem; font-size: 0.88rem; line-height: 1.6; color: var(--text); }
+.translit-two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0.75rem; }
+
 /* Print */
 @media print {
   .scroll-read-line, .topbar, .music-strip, .tab-nav, .reader-toolbar, .ar-voice-bar, .reader-sidebar, .reader-nav-footer, .ar-speak-btn, .app-footer, body::before { display: none !important; }
