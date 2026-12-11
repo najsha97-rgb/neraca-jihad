@@ -63,11 +63,16 @@
   <!-- Unified App Topbar -->
   <header class="topbar" role="banner">
     <div class="topbar-inner">
-      <div class="brand">
-        <img src="./icons/icon-192.png" alt="Logo Neraca-Neraca Jihad" class="brand-logo" width="38" height="38" />
-        <div class="brand-text">
-          <span class="brand-title">Neraca-Neraca Jihad</span>
-          <span class="brand-ar" dir="rtl" lang="ar">المَوَازِينُ الجِهَادِيَّةُ وَرِسَالَةُ الجِهَادِ</span>
+      <div class="topbar-start">
+        <button id="headerMenuBtn" class="header-menu-btn mobile-only" type="button" aria-label="Buka Menu Kandungan &amp; Navigasi" title="Buka Menu Kandungan (Fasal &amp; Modul)" aria-expanded="false" aria-controls="readerSidebar">
+          <svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <div class="brand">
+          <img src="./icons/icon-192.png" alt="Logo Neraca-Neraca Jihad" class="brand-logo" width="38" height="38" />
+          <div class="brand-text">
+            <span class="brand-title">Neraca-Neraca Jihad</span>
+            <span class="brand-ar" dir="rtl" lang="ar">المَوَازِينُ الجِهَادِيَّةُ وَرِسَالَةُ الجِهَادِ</span>
+          </div>
         </div>
       </div>
 
@@ -248,11 +253,30 @@
       </div>
 
       <div class="reader-layout">
-        <!-- Sidebar Drawer -->
+        <!-- Sidebar / Mobile & Tablet Drawer -->
         <aside id="readerSidebar" class="reader-sidebar" aria-label="Isi Kandungan">
+          <div class="drawer-title-bar drawer-mobile-only">
+            <div class="drawer-brand-mini">
+              <img src="./icons/icon-192.png" alt="" class="drawer-brand-logo" width="28" height="28" />
+              <div>
+                <div class="drawer-title-main">Menu &amp; Fasal</div>
+                <div class="drawer-title-sub">Neraca-Neraca Jihad</div>
+              </div>
+            </div>
+            <button id="closeSidebarBtn" class="ctrl-btn drawer-close-btn mobile-only" type="button" aria-label="Tutup Senarai"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+          </div>
+          <nav class="drawer-nav-tabs drawer-mobile-only" aria-label="Navigasi Pantas Modul">
+            <button type="button" class="drawer-tab-btn active" data-tab="reader" aria-current="page">Pembaca Dwibahasa</button>
+            <button type="button" class="drawer-tab-btn" data-tab="summary">31 Ringkasan</button>
+            <button type="button" class="drawer-tab-btn" data-tab="infographic">9 Infografik</button>
+            <button type="button" class="drawer-tab-btn" data-tab="quotes">33 Mutiara Kata</button>
+            <button type="button" class="drawer-tab-btn" data-tab="glossary">36 Glosari</button>
+            <button type="button" class="drawer-tab-btn" data-tab="ufpbi">Ummah Fadhilah &amp; PBI</button>
+            <button type="button" class="drawer-tab-btn" data-tab="quiz">Kuiz (60)</button>
+            <button type="button" class="drawer-tab-btn" data-tab="footnotes">Nota Kaki &amp; Dokumen</button>
+          </nav>
           <div class="sidebar-header">
             <input id="sidebarSearch" type="search" class="sidebar-search" placeholder="Tapis tajuk fasal..." aria-label="Tapis tajuk fasal" />
-            <button id="closeSidebarBtn" class="ctrl-btn mobile-only" type="button" aria-label="Tutup Senarai"><svg class="ic"><use href="#i-close"/></svg></button>
           </div>
           <div id="sidebarTree" class="sidebar-tree"></div>
         </aside>
