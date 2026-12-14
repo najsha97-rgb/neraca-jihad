@@ -2188,7 +2188,7 @@
       return;
     }
     const voices = window.speechSynthesis.getVoices() || [];
-    const arVoices = voices.filter(v => /^ar/i.test(v.lang));
+    const arVoices = voices.filter(v => /^ar/i.test((v.lang || '').replace('_', '-')) || /arabic|arab|hamed|zariyah|shakir|naayf|tariq|maged|salma/i.test(v.name || ''));
     const sel = $('#arVoiceSelect');
 
     if (arVoices.length === 0) {
@@ -2219,7 +2219,7 @@
     if (!('speechSynthesis' in window)) return null;
     const voices = window.speechSynthesis.getVoices() || [];
     return voices.find(v => v.voiceURI === state.selectedVoiceURI)
-      || voices.find(v => /^ar/i.test(v.lang))
+      || voices.find(v => /^ar/i.test((v.lang || '').replace('_', '-')))
       || null;
   }
 
@@ -2266,13 +2266,13 @@
     const parts = cleaned.split(/(?<=[.!?؟،؛:])\s+/);
     const out = [];
     for (const p of parts) {
-      if (p.length <= 210) {
+      if (p.length <= 155) {
         out.push(p);
       } else {
         const words = p.split(' ');
         let buf = '';
         for (const w of words) {
-          if ((buf + ' ' + w).length > 200) {
+          if ((buf + ' ' + w).length > 150) {
             if (buf) out.push(buf.trim());
             buf = w;
           } else {
@@ -2612,7 +2612,7 @@
       }
     }
     const utt = new SpeechSynthesisUtterance(text);
-    utt.lang = 'ar-SA';
+    utt.lang = (voice && voice.lang) ? voice.lang : 'ar-SA';
     const basmalahBlock = isBasmalahText(text);
     utt.rate = basmalahBlock ? Math.min(state.ttsRate, 0.88) : state.ttsRate;
     if (voice) utt.voice = voice;
@@ -2624,7 +2624,7 @@
         speakNextInQueue();
       }
     };
-    utt.onerror = () => stopTTS();
+    utt.onerror = (ev) => { const ec = ev && ev.error ? String(ev.error) : ''; const wasOn = state.ttsActive; stopTTS(); if (wasOn && ec !== 'canceled' && ec !== 'interrupted') { if ($('#ttsStatusText')) $('#ttsStatusText').textContent = 'Suara Arab tiada pada peranti — pasang pek Arabic di Tetapan telefon atau guna Edge.'; } };
     window.speechSynthesis.speak(utt);
   }
 
@@ -2633,6 +2633,7 @@
       alert('Pelayar anda tidak menyokong ciri pembacaan suara (Web Speech API).');
       return;
     }
+
     stopTTS();
     const voice = getActiveVoice();
     const isOnlineNeural = !!(voice && /online|natural/i.test(voice.name || ''));
@@ -3102,6 +3103,10 @@
     if ('speechSynthesis' in window) {
       populateArabicVoices();
       window.speechSynthesis.onvoiceschanged = populateArabicVoices;
+      setTimeout(populateArabicVoices, 350);
+      setTimeout(populateArabicVoices, 1200);
+      setTimeout(populateArabicVoices, 350);
+      setTimeout(populateArabicVoices, 1200);
     }
   }
 

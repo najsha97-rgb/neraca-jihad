@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neraca-jihad-v28-drawer';
+const CACHE_NAME = 'neraca-jihad-v28-drawer-tts4';
 const CORE_ASSETS = [
   './',
   './index.html',
