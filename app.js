@@ -2179,7 +2179,7 @@
     const isOnline = voice && /online|natural/i.test(voice.name || '');
     $('#ttsStatusText').textContent = isOnline
       ? 'Suara Neural Studio aktif — kualiti Fusha paling jelas'
-      : 'Suara sistem/pelayar aktif (guna Microsoft Edge untuk suara Neural Hamed/Zariyah)';
+      : 'Suara sistem/pelayar aktif (disyorkan Chrome, Firefox atau Edge untuk suara Arab lancar)';
   }
 
   function populateArabicVoices() {
@@ -2624,7 +2624,7 @@
         speakNextInQueue();
       }
     };
-    utt.onerror = (ev) => { const ec = ev && ev.error ? String(ev.error) : ''; const wasOn = state.ttsActive; stopTTS(); if (wasOn && ec !== 'canceled' && ec !== 'interrupted') { if ($('#ttsStatusText')) $('#ttsStatusText').textContent = 'Suara Arab tiada pada peranti — pasang pek Arabic di Tetapan telefon atau guna Edge.'; } };
+    utt.onerror = (ev) => { const ec = ev && ev.error ? String(ev.error) : ''; const wasOn = state.ttsActive; stopTTS(); if (wasOn && ec !== 'canceled' && ec !== 'interrupted') { if ($('#ttsStatusText')) $('#ttsStatusText').textContent = 'Suara Arab gagal/disekat — guna Chrome, Firefox atau Edge (elak Samsung/Mi Browser) & pasang pek Arabic di Tetapan telefon.'; } };
     window.speechSynthesis.speak(utt);
   }
 
