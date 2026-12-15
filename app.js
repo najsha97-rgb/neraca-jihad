@@ -406,7 +406,7 @@
 
     container.querySelectorAll('[data-speak-text]').forEach(btn => {
       btn.addEventListener('click', () => {
-        speakArabicQueue([{ text: btn.dataset.speakText, blockId: btn.dataset.speakBlock }]);
+        speakArabicQueue([{ text: btn.dataset.speakText, blockId: btn.dataset.speakBlock, audioKey: btn.dataset.speakBlock }]);
       });
     });
 
@@ -416,9 +416,9 @@
         const found = getFlatSubtopics('all').find(x => x.st.id === sid);
         if (found) {
           const queue = [];
-          if (found.st.titleAr) queue.push({ text: found.st.titleAr, blockId: null });
+          if (found.st.titleAr) queue.push({ text: found.st.titleAr, blockId: null, audioKey: `title-${found.st.id}` });
           found.st.arabicBlocks.forEach((a, bi) => {
-            if (a.ar) queue.push({ text: a.ar, blockId: `blk-${found.st.id}-${bi}` });
+            if (a.ar) queue.push({ text: a.ar, blockId: `blk-${found.st.id}-${bi}`, audioKey: `blk-${found.st.id}-${bi}` });
           });
           speakArabicQueue(queue);
         }
@@ -716,7 +716,7 @@
           <span class="risalah-pill">Mutiara #${String(item.no).padStart(2, '0')} · ${escHtml(item.risalah)}</span>
           <div style="display:inline-flex;gap:0.35rem;">
             <button type="button" class="ar-speak-btn" data-copy-quote="${item.no}" title="Salin petikan dwibahasa">${svgIcon('i-copy', 'ic ic-sm')} Salin</button>
-            <button type="button" class="ar-speak-btn" data-quote-ar="${escHtml(item.ar)}">${svgIcon('i-volume', 'ic ic-sm')} Dengar</button>
+            <button type="button" class="ar-speak-btn" data-quote-ar="${escHtml(item.ar)}" data-quote-no="${item.no}">${svgIcon('i-volume', 'ic ic-sm')} Dengar</button>
           </div>
         </div>
         <h4 style="margin:0.2rem 0;color:var(--primary);">${escHtml(item.title)}</h4>
@@ -727,7 +727,11 @@
     `).join('') || '<p>Tiada mutiara kata ditemui.</p>';
 
     $('#quotesGrid').querySelectorAll('[data-quote-ar]').forEach(btn => {
-      btn.addEventListener('click', () => speakArabicQueue([{ text: btn.dataset.quoteAr, blockId: null }]));
+      btn.addEventListener('click', () => speakArabicQueue([{
+        text: btn.dataset.quoteAr,
+        blockId: null,
+        audioKey: btn.dataset.quoteNo ? `quote-${btn.dataset.quoteNo}` : null,
+      }]));
     });
     $('#quotesGrid').querySelectorAll('[data-copy-quote]').forEach(btn => {
       btn.addEventListener('click', async () => {
@@ -760,7 +764,7 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
           <span class="risalah-pill">${escHtml(g.risalah || 'Risalah I & II')}</span>
-          <button type="button" class="ar-speak-btn" data-glos-ar="${escHtml(g.termAr)}">${svgIcon('i-volume', 'ic ic-sm')} Sebut</button>
+          <button type="button" class="ar-speak-btn" data-glos-ar="${escHtml(g.termAr)}" data-glos-idx="${DATA.glossary.indexOf(g)}">${svgIcon('i-volume', 'ic ic-sm')} Sebut</button>
         </div>
         <div class="glossary-term-ar" dir="rtl" lang="ar">${escHtml(state.showTashkil ? g.termAr : stripTashkil(g.termAr))}</div>
         <div class="glossary-translit">${escHtml(g.translit)} · ${escHtml(g.standard)}</div>
@@ -769,7 +773,11 @@
     `).join('') || '<p>Tiada istilah glosari sepadan.</p>';
 
     $('#glossaryGrid').querySelectorAll('[data-glos-ar]').forEach(btn => {
-      btn.addEventListener('click', () => speakArabicQueue([{ text: btn.dataset.glosAr, blockId: null }]));
+      btn.addEventListener('click', () => speakArabicQueue([{
+        text: btn.dataset.glosAr,
+        blockId: null,
+        audioKey: btn.dataset.glosIdx !== undefined ? `glos-${btn.dataset.glosIdx}` : null,
+      }]));
     });
   }
 
@@ -2174,8 +2182,29 @@
     return 9;
   }
 
+  const R2_AUDIO_BASE = 'https://pub-b787df2470f24616a37ee7897414a45b.r2.dev/13-neraca-jihad';
+  let r2AudioKeys = new Set();
+  const ttsAudio = new Audio();
+  ttsAudio.preload = 'auto';
+
+  async function loadR2AudioManifest() {
+    try {
+      const resp = await fetch(`${R2_AUDIO_BASE}/manifest.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!resp.ok) return;
+      const payload = await resp.json();
+      if (payload && Array.isArray(payload.keys)) {
+        r2AudioKeys = new Set(payload.keys);
+        populateArabicVoices();
+      }
+    } catch (_) {}
+  }
+
   function updateVoiceQualityHint(voice) {
     if (state.ttsActive || !$('#ttsStatusText')) return;
+    if (r2AudioKeys.size > 0) {
+      $('#ttsStatusText').textContent = `Audio R2 Neural aktif (${r2AudioKeys.size} segmen sedia)`;
+      return;
+    }
     const isOnline = voice && /online|natural/i.test(voice.name || '');
     $('#ttsStatusText').textContent = isOnline
       ? 'Suara Neural Studio aktif — kualiti Fusha paling jelas'
@@ -2184,7 +2213,12 @@
 
   function populateArabicVoices() {
     if (!('speechSynthesis' in window)) {
-      $('#arVoiceBar').classList.add('hidden');
+      if (r2AudioKeys.size > 0 && $('#arVoiceSelect')) {
+        $('#arVoiceSelect').innerHTML = '<option value="">Audio Awan R2 (Hamed ar-SA)</option>';
+        updateVoiceQualityHint(null);
+      } else {
+        $('#arVoiceBar').classList.add('hidden');
+      }
       return;
     }
     const voices = window.speechSynthesis.getVoices() || [];
@@ -2192,7 +2226,9 @@
     const sel = $('#arVoiceSelect');
 
     if (arVoices.length === 0) {
-      sel.innerHTML = '<option value="">Suara Arab Lalai Pelayar (ar-SA)</option>';
+      sel.innerHTML = r2AudioKeys.size > 0
+        ? '<option value="">Audio Awan R2 (Hamed ar-SA)</option>'
+        : '<option value="">Suara Arab Lalai Pelayar (ar-SA)</option>';
       updateVoiceQualityHint(null);
       return;
     }
@@ -2580,10 +2616,23 @@
     syncMusicUI();
   }
 
+  function stopR2Audio() {
+    ttsAudio.onended = null;
+    ttsAudio.onerror = null;
+    try {
+      ttsAudio.pause();
+      if (ttsAudio.getAttribute('src')) {
+        ttsAudio.removeAttribute('src');
+        ttsAudio.load();
+      }
+    } catch (_) {}
+  }
+
   function stopTTS() {
     state.ttsQueue = [];
     state.ttsActive = false;
     clearSpeakingHighlight();
+    stopR2Audio();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     $('#ttsStopBtn')?.classList.add('hidden');
     setMusicDuck(false);
@@ -2597,6 +2646,40 @@
       return;
     }
     const item = state.ttsQueue.shift();
+    if (item.audioUrl) {
+      if (item.blockId) {
+        const el = document.getElementById(item.blockId);
+        if (el) {
+          el.classList.add('speaking-active');
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+      if ($('#ttsStatusText')) {
+        $('#ttsStatusText').textContent = `Sedang membaca R2 Neural (${state.ttsQueue.length + 1} segmen)...`;
+      }
+      stopR2Audio();
+      ttsAudio.src = item.audioUrl;
+      ttsAudio.playbackRate = state.ttsRate || 0.95;
+      ttsAudio.onended = () => { if (state.ttsActive) speakNextInQueue(); };
+      ttsAudio.onerror = () => {
+        if (!state.ttsActive) return;
+        const voice = getActiveVoice();
+        const isOnlineNeural = !!(voice && /online|natural/i.test(voice.name || ''));
+        const chunks = item.fallbackText ? splitSpeechChunks(item.fallbackText, isOnlineNeural) : [];
+        if (chunks.length && 'speechSynthesis' in window) {
+          const rest = state.ttsQueue;
+          state.ttsQueue = chunks.map(c => ({ text: c, blockId: item.blockId || null })).concat(rest);
+          speakNextInQueue();
+          return;
+        }
+        stopTTS();
+        if ($('#ttsStatusText')) $('#ttsStatusText').textContent = 'Gagal memuat audio R2 — semak sambungan internet.';
+      };
+      const p = ttsAudio.play();
+      if (p && typeof p.catch === 'function') p.catch(() => { if (ttsAudio.onerror) ttsAudio.onerror(); });
+      return;
+    }
+
     const voice = getActiveVoice();
     const isOnlineNeural = !!(voice && /online|natural/i.test(voice.name || ''));
     const text = cleanTtsArabic(item.text, isOnlineNeural);
@@ -2629,7 +2712,9 @@
   }
 
   function speakArabicQueue(items) {
-    if (!('speechSynthesis' in window)) {
+    const canR2 = item => Boolean(item && item.audioKey && r2AudioKeys.has(item.audioKey));
+    const hasAnyR2 = (items || []).some(canR2);
+    if (!hasAnyR2 && !('speechSynthesis' in window)) {
       alert('Pelayar anda tidak menyokong ciri pembacaan suara (Web Speech API).');
       return;
     }
@@ -2640,8 +2725,16 @@
     const expanded = [];
     for (const item of items) {
       if (!item || !item.text) continue;
-      for (const chunk of splitSpeechChunks(item.text, isOnlineNeural)) {
-        expanded.push({ text: chunk, blockId: item.blockId || null });
+      if (canR2(item)) {
+        expanded.push({
+          audioUrl: `${R2_AUDIO_BASE}/${encodeURIComponent(item.audioKey)}.mp3`,
+          blockId: item.blockId || null,
+          fallbackText: item.text,
+        });
+      } else {
+        for (const chunk of splitSpeechChunks(item.text, isOnlineNeural)) {
+          expanded.push({ text: chunk, blockId: item.blockId || null });
+        }
       }
     }
     state.ttsQueue = expanded;
@@ -2752,9 +2845,9 @@
     $('#ttsChapterBtn').addEventListener('click', () => {
       const st = DATA.chapters[state.chIdx].subtopics[state.stIdx];
       const queue = [];
-      if (st.titleAr) queue.push({ text: st.titleAr, blockId: null });
+      if (st.titleAr) queue.push({ text: st.titleAr, blockId: null, audioKey: `title-${st.id}` });
       st.arabicBlocks.forEach((a, bi) => {
-        if (a.ar) queue.push({ text: a.ar, blockId: `blk-${st.id}-${bi}` });
+        if (a.ar) queue.push({ text: a.ar, blockId: `blk-${st.id}-${bi}`, audioKey: `blk-${st.id}-${bi}` });
       });
       speakArabicQueue(queue);
     });
@@ -2771,6 +2864,7 @@
         state.ttsRate = parseFloat(btn.dataset.rate);
         localStorage.setItem(STORAGE_KEYS.arRate, String(state.ttsRate));
         $$('.speed-btn').forEach(x => x.classList.toggle('active', x === btn));
+        if (ttsAudio && !ttsAudio.paused) ttsAudio.playbackRate = state.ttsRate || 0.95;
       });
     });
 
@@ -3100,11 +3194,10 @@
       try { fn(); } catch (err) { console.error('Render error in', fn.name, err); }
     });
 
+    loadR2AudioManifest();
     if ('speechSynthesis' in window) {
       populateArabicVoices();
       window.speechSynthesis.onvoiceschanged = populateArabicVoices;
-      setTimeout(populateArabicVoices, 350);
-      setTimeout(populateArabicVoices, 1200);
       setTimeout(populateArabicVoices, 350);
       setTimeout(populateArabicVoices, 1200);
     }
