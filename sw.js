@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neraca-jihad-v29-neraca-pbi-pbi-buku-infaq';
+const CACHE_NAME = 'neraca-jihad-v29-neraca-pbi-pbi-buku-infaq-v2';
 const CORE_ASSETS = [
   './images/qr-infaq-duitnow.jpg',
   './',
