@@ -797,6 +797,9 @@
         <span class="risalah-pill">Kerangka Strategik Tamadun Islam</span>
         <h3 style="margin:0.3rem 0;color:var(--primary);">${escHtml(uf.subtitle)}</h3>
         <p>${formatMalayText(uf.positioning)}</p>
+        <div style="margin-top:0.75rem;">
+          <a href="./Gagasan_Ummah_Fadhilah_Kuasa_Nasional_dan_PBI.pdf" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:var(--primary);color:#ffffff;font-weight:700;font-size:0.86rem;text-decoration:none;">📕 Buka Dokumen Am: Gagasan Ummah Fadhilah, KN &amp; PBI (.pdf · 425 KB)</a>
+        </div>
       </div>
 
       <h3 class="sub-section-title">1. Lima (5) Teras Sumbangan Pemikiran Strategik</h3>

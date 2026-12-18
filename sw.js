@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neraca-jihad-v29-neraca-pbi';
+const CACHE_NAME = 'neraca-jihad-v29-neraca-pbi-pbi-buku';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -25,6 +25,7 @@ const CORE_ASSETS = [
   './fonts/amiri-latin-400.woff2',
   './fonts/amiri-latin-700.woff2',
   './audio/fetih-1453-soundtrack.mp3',
+  './Gagasan_Ummah_Fadhilah_Kuasa_Nasional_dan_PBI.pdf',
 ];
 
 self.addEventListener('install', event => {
